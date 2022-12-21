@@ -1,10 +1,34 @@
 # DMPHub API
 
-This application uses the DMPHub's API. The API uses a JSON format that is based on the [RDA Common Metadata Standard](https://github.com/RDA-DMP-Common/RDA-DMP-Common-Standard) to describe DMP metadata. See the [dmp-hub-cfn repository](https://github.com/CDLUC3/dmp-hub-cfn/tree/main/src/sam) for the code and infrastructure behind the REST API.
+## Available endpoints
 
-### DMP JSON structure
+### `GET /dmps/{dmp_id+}` 
+Fetch a single DMP. `dmp_id` is the DMP's DMP ID (e.g. `/dmps/10.12345/ABC123`). A successful response will include an HTTP status code of 200 and the DMP's metadata as a JSON object. 
 
-The following is an example of a DMP JSON object that would be returned by the REST API. Note that this represents a fetch for a single DMP record (e.g. `https://api.example.org/dmps/10.12345/ABCDEFG`). Endpoints that return multiple DMPs (e.g. `https://api.example.org/dmps?search=example&page=3`) will return a subset of the JSON object (e.g. title, contact, etc.) to reduce the size of the resultset.
+This endpoint will always return the latest version of the DMP unless you specify a specific historical version as a query string parameter (e.g. `/dmps/10.12345/ABC123?version=2022-12-20T11:00:13+00:00`).
+
+Available versions can be found in the DMP's JSON in the `dmphub_versions` array. See the 'DMP JSON structure' section below for details.
+
+Any failures will include an appropriate HTTP response code and message (e.g. 404, 400, etc.)
+
+### `POST /dmps/`
+Create a new DMP. This endpoint expects the DMP's metadata as a JSON object. A successful response with include an HTTP 201 status code along with the DMP's JSON (which will now include it's assigned `dmp_id`).
+
+Any failures will include an appropriate HTTP response code and message. Note that invalid JSON will always include detailed information about what parts of the JSON were invalid (e.g. empty 'title', invalid value for 'funding_status', etc.)
+
+### `PUT /dmps/{dmp_id+}`
+Update an existing DMP. This endpoint expects the DMP's metadata as a JSON object. A successful response with include an HTTP 200 status code along with the DMP's JSON (which will now include an additional entry in the `dmp_versions` array).
+
+Any failures will include an appropriate HTTP response code and message. Note that invalid JSON will always include detailed information about what parts of the JSON were invalid (e.g. empty 'title', invalid value for 'funding_status', etc.)
+
+### Forthcoming endpoints:
+- `GET /dmps/` - Returns the DMPs for the current user (we can allow search term and facets once they are defined)
+
+## DMP JSON structure
+
+The DMP JSON format this system uses is based on the [RDA Common Metadata Standard](https://github.com/RDA-DMP-Common/RDA-DMP-Common-Standard) to describe DMP metadata.
+
+The following is an example of a DMP JSON object that would be returned by the API. Note that this represents a fetch for a single DMP record (e.g. `https://api.example.org/dmps/10.12345/ABCDEFG`). Endpoints that return multiple DMPs (e.g. `https://api.example.org/dmps?search=example&page=3`) will return a subset of the JSON object (e.g. title, contact, etc.) to reduce the size of the resultset.
 
 See the 'Explanation of DMP JSON contents' below for an explanation of these fields.
 
@@ -223,7 +247,7 @@ See the 'Explanation of DMP JSON contents' below for an explanation of these fie
 }
 ```
 
-### Explanation of DMP JSON contents:
+## Explanation of DMP JSON contents:
 
 The following describes each of the DMP JSON attributes including links to the RDA Common Standard definition when the values of the attribute are limited to a specific set of values. It includes a description of items along with their data type and whether or not they are **required** or **immutable**. In this case, **immutable** means that the DMPHub manages this information internally and should not be editable within the UI.
 
