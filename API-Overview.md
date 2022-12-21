@@ -342,6 +342,6 @@ In cases where we note that a parent object (e.g. `contributor`) is not required
   - **work_type**: _String **required** (valid values are: [article, dataset, preprint, software, supplemental_information, paper, book, protocol])_ - The type of object the identifier points to
 ---
 - **dmphub_versions**: _Array 1..n_ - The list of versions for the DMP. Sorted by timestamp descending. The top entry is always the latest version. There will always be an entry for the latest version even if there are no historical versions.
-  - **timestamp**: _DateTime (UTC) **required**_ - The date and time the version was created
+  - **timestamp**: _DateTime (UTC) **required**_ - The date and time the version was created. These timestamps are ALWAYS equal to the DMP `modified` timestamp.
   - **url**: _URL **required**_ - A link to fetch the version from the DMPHub API
 ```
