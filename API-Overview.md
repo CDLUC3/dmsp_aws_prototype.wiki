@@ -21,6 +21,11 @@ Update an existing DMP. This endpoint expects the DMP's metadata as a JSON objec
 
 Any failures will include an appropriate HTTP response code and message. Note that invalid JSON will always include detailed information about what parts of the JSON were invalid (e.g. empty 'title', invalid value for 'funding_status', etc.)
 
+### `POST /dmps/validate`
+Validate a DMP's JSON. This endpoint expects the DMP's metadata as a JSON object. A successful response with include an HTTP 200 status code.
+
+Any failures will include an appropriate HTTP response code and detailed information about what parts of the JSON were invalid (e.g. empty 'title', invalid value for 'funding_status', etc.)
+
 ### Forthcoming endpoints:
 - `GET /dmps/` - Returns the DMPs for the current user (we can allow search term and facets once they are defined)
 
