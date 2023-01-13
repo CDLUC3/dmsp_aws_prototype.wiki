@@ -1,0 +1,130 @@
+# Installation and Setup
+
+You will need to install a few things before you're able to build the application. Please note that this system uses Amazon Web Services (AWS) and their [CloudFormation technology](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html) to build and manage resources like databases and APIs. You will need to [create an account](https://aws.amazon.com/free) if you do not already have one.
+
+_**Please note that building this application will create resources in your account that will incur charges!**_
+
+## AWS credentials
+You must have your [AWS credentials setup on your system](https://docs.aws.amazon.com/sdk-for-java/v1/developer-guide/setup-credentials.html) in order to build the application and infrastructure.
+
+You will also need to install the [AWS CLI v2](https://aws.amazon.com/cli/)
+
+## AWS resource prerequisites
+
+You will need to create or identify a [Virtual Private Cloud (VPC)](https://aws.amazon.com/vpc/) and both [private and public Subnets](https://docs.aws.amazon.com/vpc/latest/userguide/working-with-subnets.html) to house the resources built by this repository. 
+
+**If you are unfamiliar with setting up VPCs, then we highly recommend getting in touch with your networking team for guidance on how to properly configure it's security settings**
+
+You will also need to have a domain name for your system and create a [Hosted Zone](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zones-working-with.html) for that domain so that the SSL Certificate and [Route53 records](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html) can be constructed.
+
+We recommend building the above resources with CloudFormation so that you can export the VPC Id, Subnet Ids and Hosted Zone Id as [stack outputs](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html) so that they are available to the templates in this repository. If they were not built by Cloud Formation, then you can place them in SSM parameters and update the `config/[env]/*.yaml` files to fetch them from SSM instead of an existing stack (see below for more info on the necessary SSM parameters).
+
+Once you've identified these ids you will need to update the following Sceptre config files: `cert.yaml`, `cognito.yaml`, `config.yaml` and `route53.yaml`
+
+## Sceptre installation and setup
+
+This repository uses [Sceptre](https://docs.sceptre-project.org/3.2.0/) to help manage and orchestrate CloudFormation templates. To install it you should:
+- Ensure Python is installed: `python --version`
+- Assuming Python is installed, you must then install pipenv (Python package mamnager): `pip install --user pipenv`
+- Then install Sceptre: `pip install sceptre`
+- Make sure the install was successful: `sceptre --version`
+
+You can update Sceptre (at any time) with the following command: `pip install sceptre -U`
+
+## Install UC3 Sceptre utilities
+
+UC3 manages a Sceptre utilities library that provides resolvers and hooks to make tasks easier. To install the utilities:
+- Clone the [uc3-sceptre-utils repository](https://github.com/CDLUC3/uc3-sceptre-utils)
+- Build and install the python based resolvers and hooks for Sceptre: `pip install ./`
+
+## Required SSM parameters
+
+The following [SSM parameters](https://docs.aws.amazon.com/systems-manager/latest/userguide/ssm-agent.html) must be setup manually in your AWS account prior to installation. We do not recommend scripting these particular parameters because they contain sensitive information that should not be pushed into this (or your fork's) repository. 
+
+Note that the instructions below use the AWS CLI but you may set them up through the AWS console as well.
+
+`[env]` in the examples below would be changed to the environment you are working in (e.g. 'dev', 'stg', 'prd', 'foo', etc.)
+
+### Administrator Email
+Add your administrator email to the SSM parameter store. This email will receive fatal error messages produced by the Lambdas
+- Admin email: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/AdminEmail --value "[email]" --type "String"`
+
+**Note:** After the sqs.yaml stack is created, AWS will send an email to the address you define in the `AdminEmail` parameter. You will need to click the link in that email to confirm the subscription!
+
+### VPC, Subnets and HostedZone
+If you were unable to define your VPC, Subnets or HostedZone within a CloudFormation template, or were unable to set their Ids as stack outputs, then you will need to add them as SSM parameters.
+- VPC Id: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/VpcId --value "[the VPC ID]" --type "String"`
+- Hosted Zone Id: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/HostedZoneId --value "[the HostedZone ID]" --type "String"`
+- Private Subnet Id (repeat as many times as necessary): `aws ssm put-parameter --name /uc3/dmp/hub/[env]/PrivateSubnet[A]Id --value "[the Subnet ID]" --type "String"`
+- Public Subnet Id (repeat as many times as necessary): `aws ssm put-parameter --name /uc3/dmp/hub/[env]/PublicSubnet[A]Id --value "[the Subnet ID]" --type "String"`
+
+### EZID Credentials
+The following SSM parameters should be defined for integration with EZID for registering DOIs:
+- EZID api url (e.g. `https://ezid-stg.cdlib.org/`): `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidApiUrl --value "[url]" --type "String"`
+- EZID base url (the prefix for the DOI - e.g. `https://doi.org/`): `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidBaseUrl --value "[url]" --type "String"`
+- EZID debug mode: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidDebugMode --value "true" --type "Boolean"`
+- EZID hosting institution: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidHostingInstitution --value "[name]" --type "String"`
+- EZID password: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidPassword --value "[password]" --type "SecureString"`
+- EZID shoulder: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidShoulder --value "[shoulder]" --type "String"`
+- EZID username: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidUsername --value "[username]" --type "SecureString"`
+
+### External Systems
+If you have any external systems that will be communicating with the DMPHub API, you will need to add any OAuth client credentials required by that external system. This will be used when attempting to download DMP PDF documents and/or send updated metadata back to the external system. 
+
+__Note that the `system_key` in the examples below MUST match the PK value for the external system in the Dynamo table. (e.g. the `PROVENANCE#example` DyanmoDB item would result in an ssm parameter of `/uc3/dmp/hub/[env]/example/client_id`). See below for an example Provenance item.
+- Client id: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/[system_key]/client_id --value "[username]" --type "SecureString"`
+- Client secret: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/[system_key]/client_secret --value "[username]" --type "SecureString"`
+
+You can use `aws ssm get-parameters-by-path --path '/uc3/dmp/hub/[env]/'` to see what parameters have already been set.
+
+Any new parameters should maintain the `/uc3/dmp/hub/[env]/` prefix!
+
+## Modifying the Sceptre config
+
+Sceptre uses configuration YAML files that work in conjunction with the CloudFormation templates. They allow us to pull in variables from various locations (e.g. SSM, other CloudFormation stacks, etc.) and inject them into the CloudFormation templates as parameters.
+
+The `config/config.yaml` defines the name of your system `project_code: uc3-dmp-hub` which will be used to name your CloudFormation stacks and all of the resources that are created. Change this to suit your needs. It also defines the AWS region you want to work in `region: us-west-2` change this to a more suitable region if necessary.
+
+The `config/[env]/config.yaml` defines variables for the specific environment you are working with. Please review and update this file as needed. 
+
+Note that if you needed to add your VPC, Subnet and/or HostedZone Ids to SSM, then you will need to change how they are relieved in this file. For example: `vpc_id: !stack_output_external cdl-uc3-dev-vpc-stack::vpc` would need to become `vpc_id: !ssm_parameter /uc3/dmp/hub/[env]/VpcId`
+
+
+## Building/Updating/Deleting the system
+
+Sceptre manages the infrastructure in a hierarchically order. This means that if you try to create a stack whose config file references outputs from another stack, then Sceptre will first try to create the referenced stack(s). When deleting, it does the reverse.
+
+This system's stack dependencies are:
+- s3.yaml - has no dependencies 
+- waf.yaml - has no dependencies
+- sqs.yaml - depends on the AdminEmail SSM parameter
+- cert.yaml - depends on the HostedZoneId (from external stack or SSM)
+- dynamo.yaml - has no dependencies
+- alb.yaml - depends on cert.yaml, waf.yaml, VPC Id (from external stack or SSM) and Public Subnet Ids (from external stack or SSM)
+- route53.yaml - depends on alb.yaml, and HostedZoneId (from external stack or SSM)
+- cognito.yaml - depends on cert.yaml, dynamo.yaml, route53.yaml, sqs.yaml and HostedZoneId (from external stack or SSM) 
+- cloudfront.yaml - depends on s3.yaml, cert.yaml, waf.yaml
+- pipeline.yaml - depends on s3.yaml, cloudfront.yaml, VPC Id (from external stack or SSM) and Private Subnet Ids (from external stack or SSM)
+
+For example if you issue a `sceptre create dev/alb.yaml`, Sceptre will first create cert.yaml and waf.yaml. If you issue a `sceptre delete dev/waf.yaml`, Sceptre will first delete alb.yaml but will leave cert.yaml alone.
+
+### Creating
+Once all of the above steps have been completed, you can build the DMPHub system. 
+
+If this is your first time building the system, then run `sceptre create [env]/cloudfront.yaml`. This will build the entire stack. 
+
+Note that if a stack already exists, Sceptre will skip that stack.
+
+If you need to create a stack individually just specify that template. For example: `sceptre create [env]/alb.yaml`
+
+### Updating
+If the system has already been built and you want to apply a change you have made to one of the config or template files, then run `sceptre update [env]/[config/template].yaml`.
+
+If you need to update a stack individually just specify that template. For example: `sceptre update [env]/alb.yaml`
+
+### Deleting
+If you want to delete the entire ecosystem, then run `sceptre delete [env]/s3.yaml`
+
+If you need to delete a stack individually just specify that template. For example: `sceptre delete [env]/alb.yaml`
+
+Note that certain resources will NOT get deleted if they contain content. For example any S3 buckets, ECR repositories and DynamoDB tables. We recommend retaining these in AWS or offload their content (or create a snapshot in the case of Dynamo) before deleting.
