@@ -1,4 +1,4 @@
-# DMPHub API
+[<- Home](home)
 
 ## Available endpoints
 
