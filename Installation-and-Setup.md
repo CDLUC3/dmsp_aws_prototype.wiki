@@ -1,4 +1,4 @@
-[Home](home)
+[<- Home](home)
 
 You will need to install a few things before you're able to build the application. Please note that this system uses Amazon Web Services (AWS) and their [CloudFormation technology](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html) to build and manage resources like databases and APIs. You will need to [create an account](https://aws.amazon.com/free) if you do not already have one.
 
