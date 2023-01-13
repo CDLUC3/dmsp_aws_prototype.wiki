@@ -4,4 +4,6 @@ This system is designed to be built and run within the Amazon Web Services (AWS)
 
 [Installation and Setup](installation-and-setup)
 
+[Database Overview](database)
+
 [API Overview](api-overview)
