@@ -19,7 +19,7 @@ You will also need to have a domain name for your system and create a [Hosted Zo
 
 We recommend building the above resources with CloudFormation so that you can export the VPC Id, Subnet Ids and Hosted Zone Id as [stack outputs](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html) so that they are available to the templates in this repository. If they were not built by Cloud Formation, then you can place them in SSM parameters and update the `config/[env]/*.yaml` files to fetch them from SSM instead of an existing stack (see below for more info on the necessary SSM parameters).
 
-Once you've identified these ids you will need to update the following Sceptre config files: `cert.yaml`, `cognito.yaml`, `config.yaml` and `route53.yaml`
+Once you've identified these ids you will need to update the following Sceptre config files: `cert.yaml`, `cognito-api.yaml`, `cognito-ui.yaml`, `config.yaml` and `route53.yaml`
 
 ## Sceptre installation and setup
 
@@ -102,7 +102,8 @@ This system's stack dependencies are:
 - dynamo.yaml - has no dependencies
 - alb.yaml - depends on cert.yaml, waf.yaml, VPC Id (from external stack or SSM) and Public Subnet Ids (from external stack or SSM)
 - route53.yaml - depends on alb.yaml, and HostedZoneId (from external stack or SSM)
-- cognito.yaml - depends on cert.yaml, dynamo.yaml, route53.yaml, sqs.yaml and HostedZoneId (from external stack or SSM) 
+- cognito-api.yaml - depends on cert.yaml, dynamo.yaml, route53.yaml, sqs.yaml and HostedZoneId (from external stack or SSM) 
+- cognito-ui.yaml - depends on cert.yaml, dynamo.yaml, route53.yaml, sqs.yaml and HostedZoneId (from external stack or SSM) 
 - cloudfront.yaml - depends on s3.yaml, cert.yaml, waf.yaml
 - pipeline.yaml - depends on s3.yaml, cloudfront.yaml, VPC Id (from external stack or SSM) and Private Subnet Ids (from external stack or SSM)
 
