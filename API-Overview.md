@@ -2,7 +2,9 @@
 
 ## Available endpoints
 
-### `GET /dmps/{dmp_id+}` 
+You can find your API's Invoke URL in the AWS console by navigating to the API Gateway -> Stages -> v0 page.
+
+### `GET [api-url]/dmps/{dmp_id+}` 
 Fetch a single DMP. `dmp_id` is the DMP's DMP ID (e.g. `/dmps/10.12345/ABC123`). A successful response will include an HTTP status code of 200 and the DMP's metadata as a JSON object. 
 
 This endpoint will always return the latest version of the DMP unless you specify a specific historical version as a query string parameter (e.g. `/dmps/10.12345/ABC123?version=2022-12-20T11:00:13+00:00`).
@@ -11,23 +13,42 @@ Available versions can be found in the DMP's JSON in the `dmphub_versions` array
 
 Any failures will include an appropriate HTTP response code and message (e.g. 404, 400, etc.)
 
-### `POST /dmps/`
+### `POST [api-url]/dmps/`
 Create a new DMP. This endpoint expects the DMP's metadata as a JSON object. A successful response with include an HTTP 201 status code along with the DMP's JSON (which will now include it's assigned `dmp_id`).
 
 Any failures will include an appropriate HTTP response code and message. Note that invalid JSON will always include detailed information about what parts of the JSON were invalid (e.g. empty 'title', invalid value for 'funding_status', etc.)
 
-### `PUT /dmps/{dmp_id+}`
+### `PUT [api-url]/dmps/{dmp_id+}`
 Update an existing DMP. This endpoint expects the DMP's metadata as a JSON object. A successful response with include an HTTP 200 status code along with the DMP's JSON (which will now include an additional entry in the `dmp_versions` array).
 
 Any failures will include an appropriate HTTP response code and message. Note that invalid JSON will always include detailed information about what parts of the JSON were invalid (e.g. empty 'title', invalid value for 'funding_status', etc.)
 
-### `POST /dmps/validate`
+### `POST [api-url]/dmps/validate`
 Validate a DMP's JSON. This endpoint expects the DMP's metadata as a JSON object. A successful response with include an HTTP 200 status code.
 
 Any failures will include an appropriate HTTP response code and detailed information about what parts of the JSON were invalid (e.g. empty 'title', invalid value for 'funding_status', etc.)
 
 ### Forthcoming endpoints:
-- `GET /dmps/` - Returns the DMPs for the current user (we can allow search term and facets once they are defined)
+- `GET [api-url]/dmps/` - Returns the DMPs for the current user (we can allow search term and facets once they are defined)
+
+## Testing API access for system-to-system integrations
+
+Ensure that you can authenticate and receive back a valid JWT (the credentials can be found in the AWS console under the Cognito user pool's app integration section). You can find your Cognito URL in the AWS console by navigating to UserPool you want to authenticate against.
+```
+curl -vL -X POST \
+  -H 'Accept: application/json' \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  -d 'grant_type=client_credentials&client_id=[client_id]&client_secret=[client_secret]&scope=https://dmphub2-dev.cdlib.org/api.read' \
+  https://[cognito_url]/token
+
+```
+
+Then verify that you can access the API endpoints (not the :domain can be found in the AWS console under the Api Gatway's stack)
+```
+curl -v -H 'Accept: application/json' \
+        -H 'Authorization: [token]'
+        https://[domain]/v0/dmps
+```
 
 ## DMP JSON structure
 
