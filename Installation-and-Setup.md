@@ -94,29 +94,21 @@ Note that if you needed to add your VPC, Subnet and/or HostedZone Ids to SSM, th
 
 Sceptre manages the infrastructure in a hierarchically order. This means that if you try to create a stack whose config file references outputs from another stack, then Sceptre will first try to create the referenced stack(s). When deleting, it does the reverse.
 
-This system's stack dependencies are:
-- s3.yaml - has no dependencies 
-- waf.yaml - has no dependencies
-- sqs.yaml - depends on the AdminEmail SSM parameter
-- cert.yaml - depends on the HostedZoneId (from external stack or SSM)
-- dynamo.yaml - has no dependencies
-- alb.yaml - depends on cert.yaml, waf.yaml, VPC Id (from external stack or SSM) and Public Subnet Ids (from external stack or SSM)
-- route53.yaml - depends on alb.yaml, and HostedZoneId (from external stack or SSM)
-- cognito-api.yaml - depends on cert.yaml, dynamo.yaml, route53.yaml, sqs.yaml and HostedZoneId (from external stack or SSM) 
-- cognito-ui.yaml - depends on cert.yaml, dynamo.yaml, route53.yaml, sqs.yaml and HostedZoneId (from external stack or SSM) 
-- cloudfront.yaml - depends on s3.yaml, cert.yaml, waf.yaml
-- pipeline.yaml - depends on s3.yaml, cloudfront.yaml, VPC Id (from external stack or SSM) and Private Subnet Ids (from external stack or SSM)
-
-For example if you issue a `sceptre create dev/alb.yaml`, Sceptre will first create cert.yaml and waf.yaml. If you issue a `sceptre delete dev/waf.yaml`, Sceptre will first delete alb.yaml but will leave cert.yaml alone.
+For example if you issue a `sceptre create dev/cloudfront.yaml`, Sceptre will first create cert.yaml, waf.yaml, etc.. If you issue a `sceptre delete dev/cert.yaml`, Sceptre will first delete cloudfront.yaml but will leave waf.yaml alone.
 
 ### Creating
 Once all of the above steps have been completed, you can build the DMPHub system. 
 
-If this is your first time building the system, then run `sceptre create [env]/cloudfront.yaml`. This will build the entire stack. 
+If this is your first time building the system, then run the following to build out the entire stack:
+
+- `sceptre create [env]/regional/pipeline.yaml` which will build out the CodePipeline that watches the [dmp-hub-ui repository](https://github.com/CDLUC3/dmp-hub-ui), the S3 buckets, and the SSL Cert, WAF, CloudFront Distro, Route53 records which are defined in `[env]/global/`
+- `sceptre create [env]/regional/sqs.yaml` builds out the SQS Queue and SNS topics that will be used by the Lambdas that communicate with external systems.
+- `sceptre create [env]/regional/cognito.yaml` builds out the Cognito UserPool and Cognito clients so that they can access the API Gateway created in the next step
+- `sceptre create [env]/regional/dynamo.yaml` builds the Dynamo Table and then kicks off the AWS SAM build and deploy for the Lambdas and API Gateway resources.
 
 Note that if a stack already exists, Sceptre will skip that stack.
 
-If you need to create a stack individually just specify that template. For example: `sceptre create [env]/alb.yaml`
+If you need to create a stack individually just specify that template. For example: `sceptre create [env]/[regional|global]/[template].yaml`
 
 ### Updating
 If the system has already been built and you want to apply a change you have made to one of the config or template files, then run `sceptre update [env]/[config/template].yaml`.
