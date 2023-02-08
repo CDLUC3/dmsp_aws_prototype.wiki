@@ -16,9 +16,6 @@ encoded = Base64.strict_encode64("#{client_id}:#{client_secret}")
 
 Once you have a valid access_token, you will need to supply it in the Authorization header. For example: `Authorization: [token]`
 
-curl -v -X POST -H 'Authorization: [token]' -H 'Content-Type: application/json' -d '{"dmp": {"title": "Example DMP","created": "2022-05-24T12:33:44Z","modified": "2022-05-24T12:33:44Z","contact": {"name": "jane doe","mbox": "jane@example.edu","contact_id": {"type": "orcid","identifier": "https://orcid.org/0000-0000-0000-000X"}},"dmp_id": {"type": "doi","identifier": "https://example.com/11111"},"dataset": [],"project": []}}' https://api.dmphub-dev.cdlib.org/dmps
-
-
 ## Available endpoints
 
 You can find your API's Invoke URL in the AWS console by navigating to the API Gateway -> Stages -> v0 page.
@@ -173,7 +170,7 @@ Will return a JSON object. For example:
               }
             ],
             "technical_resource":[],
-            "title": "Hakai Institute Juvenile Salmon Program Time Series",
+            "title": "Initial demo recording for 'God Only Knows' track",
             "type": "dataset",
             "personal_data": "unknown",
             "sensitive_data": "unknown",
@@ -199,6 +196,16 @@ Any failures will include an appropriate HTTP response code and message (e.g. 40
 
 ### `POST [api-url]/dmps/`
 Create a new DMP. This endpoint expects the DMP's metadata as a JSON object. A successful response with include an HTTP 201 status code along with the DMP's JSON (which will now include it's assigned `dmp_id`).
+
+See the `dmp` object in the above JSON for an example of the JSON you should send.
+
+Example of how to call this endpoint:
+```
+curl -v -X POST -H 'Authorization: [token]' /
+                -H 'Content-Type: application/json' /
+                -d '{"dmp": {"title": "Example DMP","created": "2022-05-24T12:33:44Z","modified": "2022-05-24T12:33:44Z","contact": {"name": "jane doe","mbox": "jane@example.edu","contact_id": {"type": "orcid","identifier": "https://orcid.org/0000-0000-0000-000X"}},"dmp_id": {"type": "doi","identifier": "https://example.com/11111"},"dataset": [],"project": []}}' /
+  https://api.dmphub-dev.cdlib.org/dmps
+```
 
 Any failures will include an appropriate HTTP response code and message. Note that invalid JSON will always include detailed information about what parts of the JSON were invalid (e.g. empty 'title', invalid value for 'funding_status', etc.)
 
