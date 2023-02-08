@@ -31,7 +31,6 @@ curl -v -H 'Authorization: [token]' https://api.dmphub-dev.cdlib.org/dmps/12345/
 
 Will return a JSON object. For example:
 ```
-
 {
   "status":200,
   "requested":"/dmps/10.12345/ABC123",
