@@ -199,7 +199,7 @@ Create a new DMP. This endpoint expects the DMP's metadata as a JSON object. A s
 
 See the `dmp` object in the above JSON for an example of the JSON you should send.
 
-Example of how to call this endpoint:
+Example of how to call this endpoint (example includes a minimal DMP JSON record):
 ```
 curl -v -X POST -H 'Authorization: [token]' /
                 -H 'Content-Type: application/json' /
