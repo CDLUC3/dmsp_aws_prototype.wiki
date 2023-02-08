@@ -1,15 +1,200 @@
 [<- Home](home)
 
+## Authorization
+
+The API supports the OAuth2 `client_credentials` grant flow. You need to call the `oauth2/token` endpoint. Like this:
+```
+curl -v -H 'Authorization: Basic BASE64(client_id:client_secret)' / 
+        -H 'Content-Type: application/x-www-form-urlencoded' /
+        -d 'grant_type=client_credentials&scope=https://auth.dmphub-dev.cdlib.org/dev.read https://auth.dmphub-dev.cdlib.org/dev.write' /
+   https://auth.dmphub-dev.cdlib.org/oauth2/token
+```
+Where `BASE64(client_id:client_secret)` is your client_id and client_secret separated by a colon and encoded as Base64. Here is an example of how to do that in ruby:
+```
+encoded = Base64.strict_encode64("#{client_id}:#{client_secret}")
+```
+
+Once you have a valid access_token, you will need to supply it in the Authorization header. For example: `Authorization: [token]`
+
+curl -v -X POST -H 'Authorization: [token]' -H 'Content-Type: application/json' -d '{"dmp": {"title": "Example DMP","created": "2022-05-24T12:33:44Z","modified": "2022-05-24T12:33:44Z","contact": {"name": "jane doe","mbox": "jane@example.edu","contact_id": {"type": "orcid","identifier": "https://orcid.org/0000-0000-0000-000X"}},"dmp_id": {"type": "doi","identifier": "https://example.com/11111"},"dataset": [],"project": []}}' https://api.dmphub-dev.cdlib.org/dmps
+
+
 ## Available endpoints
 
 You can find your API's Invoke URL in the AWS console by navigating to the API Gateway -> Stages -> v0 page.
 
 ### `GET [api-url]/dmps/{dmp_id+}` 
-Fetch a single DMP. `dmp_id` is the DMP's DMP ID (e.g. `/dmps/10.12345/ABC123`). A successful response will include an HTTP status code of 200 and the DMP's metadata as a JSON object. 
+Fetch a single DMP. `dmp_id` is the DMP's DMP ID (e.g. `10.12345/ABC123`). A successful response will include an HTTP status code of 200 and the DMP's metadata as a JSON object. 
+```
+curl -v -H 'Authorization: [token]' https://api.dmphub-dev.cdlib.org/dmps/12345/ABC123
+```
+
+Will return a JSON object. For example:
+```
+
+{
+  "status":200,
+  "requested":"/dmps/10.12345/ABC123",
+  "requested_at":"2023-02-08T18:49:45621UTC",
+  "total_items":1,
+  "page":1,
+  "per_page":25,
+  "items": [
+    {
+      "dmp": {
+        "contributor": [
+          {
+            "name": "Phil Specter",
+            "role": ["http://credit.niso.org/contributor-roles/investigation"],
+            "affiliation": {
+              "name": "Example Research Institute (example.com)",
+              "affiliation_id": {
+                "type": "ror",
+                "identifier": "https://ror.org/AAAAAAAA"
+              }
+            },
+            "mbox": "phil.specter@example.com",
+            "contributor_id":{ 
+              "type": "orcid",
+              "identifier": "https://orcid.org/0000-0000-0000-000Z"
+            }
+          },
+          {
+            "name": "Brian Wilson",
+            "role": ["http://credit.niso.org/contributor-roles/data-curation",
+                     "http://credit.niso.org/contributor-roles/investigation"],
+            "affiliation": {
+              "name": "Example University (example.edu)",
+              "affiliation_id": { 
+                "type": "ror",
+                "identifier": "https://ror.org/BBBBBBBB"
+              }
+            },
+            "contributor_id":{ 
+              "type": "orcid",
+              "identifier": "https://orcid.org/0000-0000-0000-000Y"
+            }
+          }
+        ],
+        "project": [
+          {
+            "start": "2015-05-12T00:00:00Z",
+            "description": "<p>11th studio album by the American rock band the Beach Boys, released on May 16, 1966.</p>",
+            "end": "2024-11-29T19:48:57Z",
+            "funding": [
+              {
+                "name": "Capital Records (example.gov)",
+                "funder_id": {
+                  "type": "ror",
+                  "identifier": "https://ror.org/CCCCCCCC"
+                },
+                "dmproadmap_funded_affiliations": [
+                  {
+                    "name": "Example University (example.edu)",
+                    "affiliation_id": { 
+                      "type": "ror",
+                      "identifier": "https://ror.org/BBBBBBBB"
+                    }
+                  }
+                ],
+                "funding_status": "granted"
+              }
+            ],
+            "title": "Pet Sounds"
+          }
+        ],
+        "language": "eng",
+        "modified": "2022-11-14T22:18:18Z",
+        "dmproadmap_external_system_identifier": "https://doi.org/10.48321/D1CW23",
+        "contact": {
+          "contact_id": {
+            "type": "orcid",
+            "identifier": "https://orcid.org/0000-0000-0000-000Y"
+          },
+          "name":"Brian Wilson",
+          "mbox":"bwilson@example.edu"
+        },
+        "created":"2021-11-08T19:06:04Z",
+        "dmproadmap_related_identifiers": [
+          {
+            "work_type": "dataset",
+            "identifier": "https://doi.org/10.12345/ZYXWVUT",
+            "descriptor": "references",
+            "type": "doi"
+          },
+          {
+            "work_type": "article",
+            "identifier":"https://doi.org/10.12345/ABCDEFG",
+            "descriptor": "cites",
+            "type": "doi"
+          }
+        ],
+        "dmp_id": {
+          "type": "doi",
+          "identifier": "https://doi.org/10.98765/99999991"
+        },
+        "ethical_issues_exist": "yes",
+        "ethical_issues_description":"The recordings may contain some PII. See the report for details.",
+        "ethical_issues_report": "https://example.edu/projects/123/pii.html",
+        "dataset": [
+          {
+            "metadata": [
+              {
+                "metadata_standard_id": {
+                  "type": "url",
+                  "identifier": "https://rdamsc.bath.ac.uk/api2/m9"
+                },
+                "description": "Darwin Core - <p>A body of standards, including a glossary of terms</p>"
+              }
+            ],
+            "dataset_id": { 
+              "type": "other",
+              "identifier": "1550"
+            },
+            "description":"<p>'God Only Knows' is often praised as one of the greatest songs ever written.</p>",
+            "distribution": [
+              {
+                "host": {
+                  "description": "<p>Capital Records is an American record label distributed by Universal Music Group.</p>",
+                  "dmproadmap_host_id": {
+                    "type": "url",
+                    "identifier": "https://www.re3data.org/api/v1/repository/555555555555"
+                  },
+                  "title": "Capital Records, LLC",
+                  "url": "https://www.capitolrecords.com"
+                },
+                "license": [
+                  {
+                    "license_ref": "https://spdx.org/licenses/CC-BY-4.0.json",
+                    "start_date": "2021-05-18T00:00:00Z"
+                  }
+                ],
+                "data_access": "open",
+                "title": "God Only Knows"
+              }
+            ],
+            "technical_resource":[],
+            "title": "Hakai Institute Juvenile Salmon Program Time Series",
+            "type": "dataset",
+            "personal_data": "unknown",
+            "sensitive_data": "unknown",
+            "preservation_statement": "",
+            "issued": "2021-05-18T00:00:00Z",
+            "keyword": ["Music"],
+            "data_quality_assurance": [""]
+          }
+        ],
+        "description": "<p>Pet Sounds refined the themes and complex arranging style Wilson had introduced with The Beach Boys Today!.</p>",
+        "title":"Initial demo tracks for Pet Sounds."
+      }
+    }
+  ]
+}
+```
 
 This endpoint will always return the latest version of the DMP unless you specify a specific historical version as a query string parameter (e.g. `/dmps/10.12345/ABC123?version=2022-12-20T11:00:13+00:00`).
 
-Available versions can be found in the DMP's JSON in the `dmphub_versions` array. See the 'DMP JSON structure' section below for details.
+Available versions can be found in the DMP's JSON in the `dmphub_versions` array. See the 'DMP JSON structure' section below for details. If the `dmphub_versions` array is not present then you can assume that there is only the one version of the DMP.
 
 Any failures will include an appropriate HTTP response code and message (e.g. 404, 400, etc.)
 
