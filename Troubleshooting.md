@@ -1,5 +1,8 @@
 ## API
 
+### SAM Build fails due to a bundler error for one of the functions
+Open the `src/sam/.bundle/config` file and comment out the `BUNDLE_DEPLOYMENT: "true"` line and then run `cd src/sam && bundle install`. Once Bundler has finished, reopen the file and uncomment that line. You should then be able to build the application again.
+
 ### API returns 401 Unauthorized for newly acquired access token
 
 In the AWS console, navigate to the API Gateway page and then the 'Authorizers' section. Then verify that the Cognito Authorizer is pointed at the correct Cognito UserPool. 
