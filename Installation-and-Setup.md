@@ -69,6 +69,8 @@ The following SSM parameters should be defined for integration with EZID for reg
 - EZID username: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidUsername --value "[username]" --type "SecureString"`
 - EZID paused mode: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidPaused --value "false" --type "Boolean"`
 
+Note: The 'EzidDebugMode' boolean instructs the EzidPublisher Lambda to skip the process of contacting EZID. This can be used when testing DMP record creation. The 'EzidPaused' boolean instructs the EzidPublisher Lambda to stash the work into the EventBus' Archive so that it can be processed at a later date. This is typically used when EZID is going to be offline for a maintenance period.
+
 ### External Systems
 If you have any external systems that will be communicating with the DMPHub API, you will need to add any OAuth client credentials required by that external system. This will be used when attempting to download DMP PDF documents and/or send updated metadata back to the external system. 
 
