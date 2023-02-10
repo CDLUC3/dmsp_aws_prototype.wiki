@@ -67,6 +67,7 @@ The following SSM parameters should be defined for integration with EZID for reg
 - EZID password: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidPassword --value "[password]" --type "SecureString"`
 - EZID shoulder: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidShoulder --value "[shoulder]" --type "String"`
 - EZID username: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidUsername --value "[username]" --type "SecureString"`
+- EZID paused mode: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidPaused --value "false" --type "Boolean"`
 
 ### External Systems
 If you have any external systems that will be communicating with the DMPHub API, you will need to add any OAuth client credentials required by that external system. This will be used when attempting to download DMP PDF documents and/or send updated metadata back to the external system. 
