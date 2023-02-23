@@ -268,7 +268,7 @@ When fetching the DMP ID metadata, the JSON record will include a `dmphub_versio
   "dmphub_versions": [
     {
       "timestamp": "2023-01-25T16:13:00+00:00",
-      "url": "https://example.com/api/v0/dmps/10.12345/A1.1A2B3C4D6"
+      "url": "https://example.com/api/v0/dmps/10.12345/A1.1A2B3C4D6?version=2023-01-25T16:13:00+00:00"
     },
     {
       "timestamp": "2023-01-25T16:12:17+00:00",
