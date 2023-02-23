@@ -242,74 +242,45 @@ Explanation of DMP item attributes that are used internally by the DMPHub and ar
 - **dmphub_updated_at** - The date time stamp (UTC) that this version of the DMP was added to the DMPHub. This value is used to create the official version `SK` the next time an update is made to the DMP.
 
 ## DMP versioning strategy
-As noted above, the latest version of the DMP always has the Sort Key (SK) or `VERSION#latest`. Prior versions use the `modified` value of the DMP at the time of the update `VERSION#2022-12-15T11:42:15+00:00`.
+As noted above, the latest version of the DMP always has the Sort Key (SK) of `VERSION#latest`. Prior versions use the `modified` value of the DMP at the time of the update `VERSION#2022-12-15T11:42:15+00:00`.
 
-The system also generates `dmproadmap_related_identifiers` that can be used to traverse between DMP versions. Each DMP is only aware of it's immediate ancestor and which version followed it.
+A DMP is versioned in under the following circumstances:
+- When a change is made by a user/system that did not create the original DMP record. 
+- When the creator of the DMP makes a change.
 
-To illustrate this, consider a DMP that has 4 versions. When viewing the `VERSION#latest` of a DMP we will see a link to the prior version in the array:
+A DMP is NOT versioned under the following circumstances: 
+- The metadata (aside from the `modified` timestamp) is the same as the current latest version
+- The last modification was made less than an hour ago. This prevents situations where an external system sends updates every time the user clicks 'save' (e.g. if they 3 new contributors over the course of 10 minutes, this will only result in 1 new version)  
+
+For example: 
+- 2023-01-01 09:00:00 - The DMPTool creates the initial DMP :: record becomes `VERSION#latest`
+- 2023-01-25 14:32:21 - The DMPTool sends an update that includes a new contributor entry :: new record becomes `VERSION#latest` and the old initial record becomes `VERSION#2023-01-01T09:00:00+00:00`
+- 2023-01-25 14:42:13 - The DMPTool sends an update that includes a change to the title :: **no version - less than an hour old** :: `VERSION#latest` is updated directly
+- 2023-01-25 16:12:17 - The DMPTool sends an update that includes updated funder info :: new record becomes `VERSION#latest` and the old `VERSION#latest` becomes `VERSION#2023-01-25T14:42:13+00:00`
+- 2023-01-25 16:13:00 - A Funder system sends an update that includes a grant id/url :: new record becomes `VERSION#latest` and the old `VERSION#latest` becomes `VERSION#2023-01-25T16:12:17+00:00`
+
+When fetching the DMP ID metadata, the JSON record will include a `dmphub_versions` array that contains links to all of the versions available. For example, if we consider the timeline above the system would have:
 ```
 {
+  "PK": "DMP#doi.org/10.12345/A1.1A2B3C4D6",
   "SK": "VERSION#latest",
-  "dmproadmap_related_identifiers": [
+  "dmphub_updated_at": "2023-01-25T16:13:00+00:00",
+  "dmphub_versions": [
     {
-      "descriptor": "is_new_version_of",
-      "work_type": "output_management_plan",
-      "type": "url",
-      "identifier": "https://example.com/api/v0/10.12345/A1.1A2B3C4D6?version=2022-10-09T08:07:06+00:00"
-    }
-  ]
-}
-```
-When viewing that '2022-10-09' prior version, we will see a link to the latest version as well as a link to the version of the DMP that it replaced.
-```
-{
-  "SK": "VERSION#2022-10-09T08:07:06+00:00",
-  "dmproadmap_related_identifiers": [
-    {
-      "descriptor": "is_previous_version_of",
-      "work_type": "output_management_plan",
-      "type": "doi",
-      "identifier": "https://doi.org/10.12345/ABC123"
+      "timestamp": "2023-01-25T16:13:00+00:00",
+      "url": "https://example.com/api/v0/dmps/10.12345/A1.1A2B3C4D6"
     },
     {
-      "descriptor": "is_new_version_of",
-      "work_type": "output_management_plan",
-      "type": "url",
-      "identifier": "https://example.com/api/v0/10.12345/A1.1A2B3C4D6?version=2022-05-04T03:02:01+00:00"
-    }
-  ]
-}
-```
-When we follow that link to the prior '2022-05-04' version we will see a link to the '2022-10-09' version we were just looking at as well as a link to the original '2022-01-01' version:
-```
-{
-  "SK": "VERSION#2022-05-04T03:02:01+00:00",
-  "dmproadmap_related_identifiers": [
-    {
-      "descriptor": "is_previous_version_of",
-      "work_type": "output_management_plan",
-      "type": "url",
-      "identifier": "https://example.com/api/v0/10.12345/A1.1A2B3C4D6?version=2022-10-09T08:07:06+00:00"
+      "timestamp": "2023-01-25T16:12:17+00:00",
+      "url": "https://example.com/api/v0/10.12345/A1.1A2B3C4D6?version=2023-01-25T16:12:17+00:00"
     },
     {
-      "descriptor": "is_new_version_of",
-      "work_type": "output_management_plan",
-      "type": "url",
-      "identifier": "https://example.com/api/v0/10.12345/A1.1A2B3C4D6?version=2022-01-01T01:01:01+00:00"
-    }
-  ]
-}
-```
-When we finally drill through to the original '2022-01-01' version we will only find a link back to the '2022-05-04' version:
-```
-{
-  "SK": "VERSION#2022-01-01T01:01:01+00:00",
-  "dmproadmap_related_identifiers": [
+      "timestamp": "2023-01-25T14:42:13+00:00",
+      "url": "https://example.com/api/v0/10.12345/A1.1A2B3C4D6?version=2023-01-25T14:42:13+00:00"
+    },
     {
-      "descriptor": "is_previous_version_of",
-      "work_type": "output_management_plan",
-      "type": "url",
-      "identifier": "https://example.com/api/v0/10.12345/A1.1A2B3C4D6?version=2022-05-04T03:02:01+00:00"
+      "timestamp": "2023-01-01T09:00:00+00:00",
+      "url": "https://example.com/api/v0/10.12345/A1.1A2B3C4D6?version=2023-01-01T09:00:00+00:00"
     }
   ]
 }
