@@ -49,7 +49,11 @@ Note that the instructions below use the AWS CLI but you may set them up through
 Add your administrator email to the SSM parameter store. This email will receive fatal error messages produced by the Lambdas
 - Admin email: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/AdminEmail --value "[email]" --type "String"`
 
-**Note:** After the sqs.yaml stack is created, AWS will send an email to the address you define in the `AdminEmail` parameter. You will need to click the link in that email to confirm the subscription!
+### CodeBuild Email
+Add your CodeBuild email address to the SSM parameter store. This email will receive the outputs of the build process when CodeBuild runs
+- Admin email: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/AdminEmail --value "[email]" --type "String"`
+
+**Note:** After the sqs.yaml stack is created, AWS will send an email addresses you define here. You will need to click the link in that email to confirm both subscriptions!
 
 ### VPC, Subnets and HostedZone
 If you were unable to define your VPC, Subnets or HostedZone within a CloudFormation template, or were unable to set their Ids as stack outputs, then you will need to add them as SSM parameters.
@@ -106,7 +110,8 @@ Once all of the above steps have been completed, you can build the DMPHub system
 If this is your first time building the system, then run the following to build out the entire stack:
 
 - `sceptre create [env]/regional/pipeline.yaml` which will build out the CodePipeline that watches the [dmp-hub-ui repository](https://github.com/CDLUC3/dmp-hub-ui), the S3 buckets, and the SSL Cert, WAF, CloudFront Distro, Route53 records which are defined in `[env]/global/`
-- `sceptre create [env]/regional/sqs.yaml` builds out the SQS Queue and SNS topics that will be used by the Lambdas that communicate with external systems.
+- `sceptre create [env]/regional/sqs.yaml` builds out the SQS Queue and SNS topics that will be used by the Lambdas to send fatal error emails to the AdminEmail you defined in SSM and the CodeBuild to email the results of the build to the CodeBuildEmail you defined in SSM.
+- `sceptre create [env]/regional/eventbridge.yaml` builds out the custom EventBus and Archive which are used by the Lambdas to send messages to other Lambdas (e.g. postDmps Lambda with send an event that triggers the EzidPublisher Lambda).
 - `sceptre create [env]/regional/cognito.yaml` builds out the Cognito UserPool and Cognito clients so that they can access the API Gateway created in the next step
 - `sceptre create [env]/regional/dynamo.yaml` builds the Dynamo Table and then kicks off the AWS SAM build and deploy for the Lambdas and API Gateway resources.
 
