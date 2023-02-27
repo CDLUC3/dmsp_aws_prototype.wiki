@@ -1,13 +1,15 @@
 # DMP versioning strategy
 As noted in the [Database Wiki page](https://github.com/CDLUC3/dmp-hub-cfn/wiki/Database), the latest version of the DMP always has the Sort Key (SK) of `VERSION#latest`. Prior versions use the `modified` value of the DMP at the time of the update `VERSION#2022-12-15T11:42:15+00:00`.
 
-A DMP is versioned in under the following circumstances:
+![Versioning diagram](https://github.com/CDLUC3/dmp-hub-cfn/blob/main/docs/versioning.png)
+
+A DMP is versioned under the following circumstances:
 - When a change is made by a user/system that did not create the original DMP record. 
 - When the creator of the DMP makes a change.
 
 A DMP is NOT versioned under the following circumstances: 
 - The metadata (aside from the `modified` timestamp) is the same as the current latest version
-- The last modification was made less than an hour ago. This prevents situations where an external system sends updates every time the user clicks 'save' (e.g. if they 3 new contributors over the course of 10 minutes, this will only result in 1 new version)  
+- The last modification was made less than an hour ago. This prevents situations where an external system sends updates every time the user clicks 'save' (e.g. if they add 3 new contributors over the course of 10 minutes, this will only result in 1 new version)  
 
 For example: 
 - 2023-01-01 09:00:00 - The DMPTool creates the initial DMP :: record becomes `VERSION#latest`
