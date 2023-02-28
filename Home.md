@@ -10,4 +10,4 @@ This repository contains all of the Infrastructure as Code (IaC) using Amazon We
 
 [API Overview](api-overview)
 
-[Event Driven Lamabda](lambdas-triggered-by-eventbridge)
+[Event Driven Lambdas](lambdas-triggered-by-eventbridge)
