@@ -20,3 +20,11 @@ If it is not, select the correct UserPool and then redeploy the API. This can ha
 If that does not seem to be the issue, please refer to:
 https://aws.amazon.com/premiumsupport/knowledge-center/api-gateway-cognito-401-unauthorized/
 
+## CloudFront
+
+### CloudFront is not serving the current objects in S3
+
+CloudFront automatically caches resources in S3 for 24 hours. If you updated them and need to force CloudFront to clear its cache you can run `aws cloudfront create-invalidation --distribution-id $CLOUDFRONT_DISTRO_ID --paths "/api-docs/*" --region $AWS_REGION`.
+
+Note that the Cloudfront distribution can be found in the console and is not the same as the Name or the ARN.
+
