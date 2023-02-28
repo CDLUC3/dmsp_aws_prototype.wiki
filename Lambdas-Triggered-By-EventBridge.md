@@ -1,3 +1,5 @@
+[<- Home](home)
+
 The DMPHub system abstracts calls to external systems so that they can be called in an asynchronous manner. This prevents the DMPHub from being impacted by slow response times or situations when an external service happens to be offline.
 
 The PostDmps `POST v0/dmps`, PutDmp `PUT v0/dmps/{dmp_id}` and DeleteDmp `DELETE v0/dmps/{dmp_id}` API Lambdas all publish events to the EventBridge that trigger the EzidPublisher, PdfDownloader and/or ProvenanceNotifier based on the contents of `detail` portion of the event. Here is an example event:
