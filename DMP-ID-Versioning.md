@@ -1,4 +1,4 @@
-[<- Home](https://github.com/CDLUC3/dmp-hub-cfn/wiki/DMP-ID-Versioning/home)
+[<- Home](home)
 
 # DMP versioning strategy
 As noted in the [Database Wiki page](https://github.com/CDLUC3/dmp-hub-cfn/wiki/Database), the latest version of the DMP always has the Sort Key (SK) of `VERSION#latest`. Prior versions use the `modified` value of the DMP at the time of the update `VERSION#2022-12-15T11:42:15+00:00`.
