@@ -6,8 +6,8 @@ The API supports the OAuth2 `client_credentials` grant flow. You need to call th
 ```
 curl -v -H 'Authorization: Basic BASE64(client_id:client_secret)' / 
         -H 'Content-Type: application/x-www-form-urlencoded' /
-        -d 'grant_type=client_credentials&scope=https://auth.dmphub-dev.cdlib.org/dev.read https://auth.dmphub-dev.cdlib.org/dev.write' /
-   https://auth.dmphub-dev.cdlib.org/oauth2/token
+        -d 'grant_type=client_credentials&scope=https://auth.example.com/dev.read https://auth.example.com/dev.write' /
+   https://auth.example.com/oauth2/token
 ```
 Where `BASE64(client_id:client_secret)` is your client_id and client_secret separated by a colon and encoded as Base64. Here is an example of how to do that in ruby:
 ```
@@ -204,7 +204,7 @@ Example of how to call this endpoint (example includes a minimal DMP JSON record
 curl -v -X POST -H 'Authorization: [token]' /
                 -H 'Content-Type: application/json' /
                 -d '{"dmp": {"title": "Example DMP","created": "2022-05-24T12:33:44Z","modified": "2022-05-24T12:33:44Z","contact": {"name": "jane doe","mbox": "jane@example.edu","contact_id": {"type": "orcid","identifier": "https://orcid.org/0000-0000-0000-000X"}},"dmp_id": {"type": "doi","identifier": "https://example.com/11111"},"dataset": [],"project": []}}' /
-  https://api.dmphub-dev.cdlib.org/dmps
+  https://api.example.com/dmps
 ```
 
 Any failures will include an appropriate HTTP response code and message. Note that invalid JSON will always include detailed information about what parts of the JSON were invalid (e.g. empty 'title', invalid value for 'funding_status', etc.)
@@ -229,7 +229,7 @@ Ensure that you can authenticate and receive back a valid JWT (the credentials c
 curl -vL -X POST \
   -H 'Accept: application/json' \
   -H 'Content-Type: application/x-www-form-urlencoded' \
-  -d 'grant_type=client_credentials&client_id=[client_id]&client_secret=[client_secret]&scope=https://dmphub2-dev.cdlib.org/api.read' \
+  -d 'grant_type=client_credentials&client_id=[client_id]&client_secret=[client_secret]&scope=https://auth.example.com/api.read' \
   https://[cognito_url]/token
 
 ```
@@ -238,7 +238,7 @@ Then verify that you can access the API endpoints (not the :domain can be found 
 ```
 curl -v -H 'Accept: application/json' \
         -H 'Authorization: [token]'
-        https://[domain]/v0/dmps
+        https://api.example.com/v0/dmps
 ```
 
 ## DMP JSON structure
