@@ -1,5 +1,7 @@
 [<- Home](home)
 
+You can visit our [OpenAPI specification](https://dmphub-dev.cdlib.org/api-docs#/) page to explore the API functionality.
+
 ## Authorization
 
 The API supports the OAuth2 `client_credentials` grant flow. You need to call the `oauth2/token` endpoint. Like this:
