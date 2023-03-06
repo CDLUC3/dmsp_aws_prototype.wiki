@@ -20,6 +20,12 @@ If it is not, select the correct UserPool and then redeploy the API. This can ha
 If that does not seem to be the issue, please refer to:
 https://aws.amazon.com/premiumsupport/knowledge-center/api-gateway-cognito-401-unauthorized/
 
+### API returns a 403 Missing Authentication Token for endpoints that do not require Auth
+
+A 403 is often a misleading response from API Gateway. It is the default for scenarios where the Gateway does not know how to respond to a request. For example if you had a typo in the path (e.g. `/dmp/10.12345/ABC123` instead of `/dmps/10.12345/ABC123`) the gateway will return a 403.
+
+
+
 ## CloudFront
 
 ### CloudFront is not serving the current objects in S3
