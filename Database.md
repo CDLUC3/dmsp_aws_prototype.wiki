@@ -48,12 +48,19 @@ The following JSON object represents a DMP item in the Dynamo table.
       "identifier": "https://orcid.org/0000-0000-0000-0000",
       "type": "orcid"
     },
+    "dmproadmap_affiliation": {
+      "affiliation_id": {
+        "identifier": "https://ror.org/12344556",
+        "type": "ror"
+      },
+      "name": "Example University"
+    },
     "mbox": "jane.doe@example.com",
     "name": "Doe, Jane"
   },
   "contributor": [
     {
-      "affiliation": {
+      "dmproadmap_affiliation": {
         "affiliation_id": {
           "identifier": "https://ror.org/12344556",
           "type": "ror"
@@ -72,7 +79,7 @@ The following JSON object represents a DMP item in the Dynamo table.
       ]
     },
     {
-      "affiliation": {
+      "dmproadmap_affiliation": {
         "affiliation_id": {
           "identifier": "https://ror.org/23864587935",
           "type": "ror"
@@ -189,12 +196,6 @@ The following JSON object represents a DMP item in the Dynamo table.
     {
       "descriptor": "is_metadata_for",
       "identifier": "https://example.com/api/v2/dmps/989898.pdf",
-      "type": "url",
-      "work_type": "output_management_plan"
-    },
-    {
-      "descriptor": "is_new_version_of",
-      "identifier": "https://example.com/api/v0/10.12345/A1.1A2B3C4D6?version=2022-10-03T08:41:32+00:00",
       "type": "url",
       "work_type": "output_management_plan"
     }
