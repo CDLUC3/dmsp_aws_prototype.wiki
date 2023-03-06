@@ -24,7 +24,7 @@ https://aws.amazon.com/premiumsupport/knowledge-center/api-gateway-cognito-401-u
 
 A 403 is often a misleading response from API Gateway. It is the default for scenarios where the Gateway does not know how to respond to a request. For example if you had a typo in the path (e.g. `/dmp/10.12345/ABC123` instead of `/dmps/10.12345/ABC123`) the gateway will return a 403.
 
-
+If the path looks correct, see [this AWS article](https://aws.amazon.com/premiumsupport/knowledge-center/api-gateway-troubleshoot-403-forbidden/) for more debugging options
 
 ## CloudFront
 
