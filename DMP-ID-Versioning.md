@@ -23,9 +23,7 @@ For example:
 When fetching the DMP ID metadata, the JSON record will include a `dmphub_versions` array that contains links to all of the versions available. For example, if we consider the timeline above the system would have:
 ```
 {
-  "PK": "DMP#doi.org/10.12345/A1.1A2B3C4D6",
-  "SK": "VERSION#latest",
-  "dmphub_updated_at": "2023-01-25T16:13:00+00:00",
+  "modified": "2023-01-25T16:13:00+00:00",
   "dmphub_versions": [
     {
       "timestamp": "2023-01-25T16:13:00+00:00",
@@ -33,15 +31,15 @@ When fetching the DMP ID metadata, the JSON record will include a `dmphub_versio
     },
     {
       "timestamp": "2023-01-25T16:12:17+00:00",
-      "url": "https://example.com/api/v0/10.12345/A1.1A2B3C4D6?version=2023-01-25T16:12:17+00:00"
+      "url": "https://example.com/api/v0/dmps/10.12345/A1.1A2B3C4D6?version=2023-01-25T16:12:17+00:00"
     },
     {
       "timestamp": "2023-01-25T14:42:13+00:00",
-      "url": "https://example.com/api/v0/10.12345/A1.1A2B3C4D6?version=2023-01-25T14:42:13+00:00"
+      "url": "https://example.com/api/v0/dmps/10.12345/A1.1A2B3C4D6?version=2023-01-25T14:42:13+00:00"
     },
     {
       "timestamp": "2023-01-01T09:00:00+00:00",
-      "url": "https://example.com/api/v0/10.12345/A1.1A2B3C4D6?version=2023-01-01T09:00:00+00:00"
+      "url": "https://example.com/api/v0/dmps/10.12345/A1.1A2B3C4D6?version=2023-01-01T09:00:00+00:00"
     }
   ]
 }
