@@ -40,6 +40,21 @@ Will return a JSON object. For example:
   "items": [
     {
       "dmp": {
+        "contact": {
+          "name": "Jane Doe",
+          "affiliation": {
+            "name": "Example Research Institute (example.com)",
+            "affiliation_id": {
+              "type": "ror",
+              "identifier": "https://ror.org/AAAAAAAA"
+            }
+          },
+          "mbox": "jane.doe@example.com",
+          "contact_id":{ 
+            "type": "orcid",
+            "identifier": "https://orcid.org/0000-0000-0000-0ABC"
+          }
+        },
         "contributor": [
           {
             "name": "Phil Specter",
