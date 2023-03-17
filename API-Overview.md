@@ -47,6 +47,9 @@ A successful response will include a 'status' of 2xx and entries in the 'items' 
 
 The examples below would all be included in the 'items' array of the response. We omit the standard response structure from these examples for the sake of brevity.
 
+## Error Codes
+
+
 ## Pagination
 
 The standard response includes information to help you traverse the possible results from the endpoint. 
@@ -76,13 +79,39 @@ A successful response will include the full DMP ID metadata. Note that if no `ve
 See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
 ### POST api.dmphub-dev.cdlib.org/dmps
-Scope: 'https://auth.example.com/dev.write'
+
+Registers a new DMP ID.
+
+- Required Scope: `https://auth.example.com/dev.write`
+- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
+- Successful Response Code: 201
+
+A successful response will include the full DMP ID metadata. The `dmp_id` entry will contain the newly registered DMP ID.
+
+See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
 ### POST api.dmphub-dev.cdlib.org/dmps/validate
-Scope: N/A - this endpoint is publicly accessible
+
+Validates the DMP ID metadata.
+
+- Required Scope: N/A - this endpoint is publicly accessible
+- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
+- Successful Response Code: 200
+
+A successful response will include 'The JSON is valid' in the `items` array. An error will include detailed information about what was wrong with the JSON in the `errors` array
 
 ### PUT api.dmphub-dev.cdlib.org/dmps/{dmp_id}
-Scope: 'https://auth.example.com/dev.write'
+
+Update the specified DMP ID metadata
+
+- Required Scope: `https://auth.example.com/dev.write`
+- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`) 
+- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
+- Successful Response Code: 200
+
+A successful response will include the full DMP ID metadata. The `dmphub_versions` array will contain the links to all prior versions.
+
+See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
 ### DELETE api.dmphub-dev.cdlib.org/dmps/{dmp_id}
 Scope: 'https://auth.example.com/dev.delete'
@@ -335,8 +364,8 @@ The following is an example of a complete DMP ID metadata record:
     "title": "Example Research Project",
     "description": "Lorem ipsum ...",
     "language": "eng",
-    "modified": "2022-11-14T22:18:18Z",
-    "created":"2021-11-08T19:06:04Z",
+    "modified": "2022-01-28T17:52:14+00:00",
+    "created":"2021-11-08T19:06:04+00:00",
     "contact": {
       "name": "Doe PhD., Jane A.",
       "dmproadmap_affiliation": {
@@ -511,6 +540,20 @@ The following is an example of a complete DMP ID metadata record:
           }
         ]
       }
+    ],
+    "dmphub_versions": [
+      { 
+        "timestamp": "2022-01-28T17:52:14+00:00", 
+        "url": "https://example.com/api/v0/dmps/10.12345/ABCDEFG?version=2022-01-28T17:52:14+00:00"
+      },
+      { 
+        "timestamp": "2022-11-13T08:33:10+00:00", 
+        "url": "https://example.com/api/v0/dmps/10.12345/ABCDEFG?version=2022-11-13T08:33:10+00:00"
+      },
+      { 
+        "timestamp": "2021-11-08T19:06:04+00:00", 
+        "url": "https://example.com/api/v0/dmps/10.12345/ABCDEFG?version=2021-11-08T19:06:04+00:00"
+      }
     ]
   }
 }
@@ -659,8 +702,8 @@ The form submission should look like the following example. You can refer to the
     "title": "Example Research Project",
     "description": "Lorem ipsum ...",
     "language": "eng",
-    "modified": "2022-11-14T22:18:18Z",
-    "created":"2021-11-08T19:06:04Z",
+    "modified": "2022-01-28T17:52:14+00:00",
+    "created":"2021-11-08T19:06:04+00:00",
     "contact": {
       "name": "Doe PhD., Jane A.",
       "dmproadmap_affiliation": {
@@ -742,6 +785,20 @@ The form submission should look like the following example. You can refer to the
             }
           }
         ]
+      }
+    ],
+    "dmphub_versions": [
+      { 
+        "timestamp": "2022-01-28T17:52:14+00:00", 
+        "url": "https://example.com/api/v0/dmps/10.12345/ABCDEFG?version=2022-01-28T17:52:14+00:00"
+      },
+      { 
+        "timestamp": "2022-11-13T08:33:10+00:00", 
+        "url": "https://example.com/api/v0/dmps/10.12345/ABCDEFG?version=2022-11-13T08:33:10+00:00"
+      },
+      { 
+        "timestamp": "2021-11-08T19:06:04+00:00", 
+        "url": "https://example.com/api/v0/dmps/10.12345/ABCDEFG?version=2021-11-08T19:06:04+00:00"
       }
     ]
   }
