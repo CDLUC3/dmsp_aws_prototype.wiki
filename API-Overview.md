@@ -8,7 +8,7 @@
 - [Pagination](#pagination)
 - [Available Endpoints](#available-endpoints)
 - [Future Endpoints](#forthcoming-endpoints)
-- [DMP JSON Structure](#dmp-json-structure)
+- [Example of DMP JSON Metadata](#examples-of-dmp-json-metadata)
 - [Explanation of DMP JSON Contents](#explanation-of-dmp-json-contents)
 
 You can visit our [OpenAPI specification](https://dmphub-dev.cdlib.org/api-docs#/) page to explore the API functionality.
