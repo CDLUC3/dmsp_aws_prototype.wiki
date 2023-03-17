@@ -1,5 +1,16 @@
 [<- Home](home)
 
+## Table of Contents
+- [Authorization](#authorization)
+- [Standard Headers](#standard-headers)
+- [Response Structures](#response-structures)
+- [Error Code](#error-codes)
+- [Pagination](#pagination)
+- [Available Endpoints](#available-endpoints)
+- [Future Endpoints](#forthcoming-endpoints)
+- [DMP JSON Structure](#dmp-json-structure)
+- [Explanation of DMP JSON Contents](#explanation-of-dmp-json-contents)
+
 You can visit our [OpenAPI specification](https://dmphub-dev.cdlib.org/api-docs#/) page to explore the API functionality.
 
 ## Authorization
@@ -22,6 +33,8 @@ Available Scopes:
 - `https://auth.example.com/dev.delete`
 
 Once you have a valid access_token, you will need to supply it in the Authorization header. For example: `Authorization: [token]`
+
+[<- Top](#table-of-contents)
 
 ## Standard Headers
 
@@ -47,6 +60,8 @@ A successful response will include a 'status' of 2xx and entries in the 'items' 
 
 The examples below would all be included in the 'items' array of the response. We omit the standard response structure from these examples for the sake of brevity.
 
+[<- Top](#table-of-contents)
+
 ## Error Codes
 
 
@@ -62,6 +77,8 @@ The standard response includes information to help you traverse the possible res
 - `next` a link to the next page (assuming there are more than 1 page and you are not on the last page)
 
 For endpoints that allow it, you can specify the total number of items `per_page` you would like to receive (default: 25, maximum: 250) and which `page` (default: 1) you would like to receive. For example: `endpoint?page=3&per_page=100`
+
+[<- Top](#table-of-contents)
 
 ## Available endpoints
 
@@ -115,6 +132,8 @@ See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
 ### DELETE api.dmphub-dev.cdlib.org/dmps/{dmp_id}
 Scope: 'https://auth.example.com/dev.delete'
+
+[<- Top](#table-of-contents)
 
 ## Forthcoming endpoints
 
@@ -314,7 +333,9 @@ A successful response will contain the [full DMP metadata](#full_dmp_metadata) w
 }
 ```
 
-## Full DMP metadata
+[<- Top](#table-of-contents)
+
+## Examples of DMP JSON metadata
 
 The DMP JSON format this system uses is based on the [RDA Common Metadata Standard](https://github.com/RDA-DMP-Common/RDA-DMP-Common-Standard) to describe DMP metadata.
 
@@ -564,234 +585,7 @@ The following is an example of a complete DMP ID metadata record:
 }
 ```
 
-
-
-
-***********************************************************************
-
-
-Available versions can be found in the DMP's JSON in the `dmphub_versions` array. See the 'DMP JSON structure' section below for details. If the `dmphub_versions` array is not present then you can assume that there is only the one version of the DMP.
-
-
-
-## DMP JSON structure
-
-
-
-```json
-{
-  "dmp": {
-    "title": "Example DMP",
-    "description": "An exceptional example of complete DMP metadata",
-    "created": "2021-11-08T19:06:04+00:00",
-    "modified": "2022-01-28T17:52:14+00:00",
-    "ethical_issues_description": "We may need to anonymize user data",
-    "ethical_issues_exist": "yes",
-    "ethical_issues_report": "https://example.edu/privacy_policy",
-    "dmp_id": {
-      "type": "doi",
-      "identifier": "https://doi.org/10.12345/ABCDEFG"
-    },
-    "contact": {
-      "name": "Doe, Jane",
-      "mbox": "jane.doe@example.edu",
-      "dmproadmap_affiliation": {
-        "name": "Example University (example.edu)",
-        "affiliation_id": {
-          "type": "ror",
-          "identifier": "https://ror.org/1234567890"
-        }
-      },
-      "contact_id": {
-        "type": "orcid",
-        "identifier": "https://orcid.org/0000-0000-0000-000X"
-      }
-    },
-    "contributor": [
-      {
-        "name": "Doe, Jane",
-        "mbox": "jane.doe@example.edu",
-        "role": [
-          "http://credit.niso.org/contributor-roles/data-curation",
-          "http://credit.niso.org/contributor-roles/investigation"
-        ],
-        "dmproadmap_affiliation": {
-          "name": "Example University (example.edu)",
-          "affiliation_id": {
-            "type": "ror",
-            "identifier": "https://ror.org/1234567890"
-          }
-        },
-        "contributor_id": {
-          "type": "orcid",
-          "identifier": "https://orcid.org/0000-0000-0000-000X"
-        }
-      }, {
-        "name":"Smith PhD., Jennifer",
-        "role": [
-          "http://credit.niso.org/contributor-roles/investigation"
-        ],
-        "dmproadmap_affiliation": {
-          "name": "University of Somewhere (somwhere.edu)",
-          "affiliation_id": {
-            "type": "ror",
-            "identifier": "https://ror.org/0987654321"
-          }
-        }
-      }, {
-        "name": "James, Sarah R.",
-        "role": [
-          "http://credit.niso.org/contributor-roles/project_administration"
-        ]
-      }
-    ],
-    "dataset": [
-      {
-        "type": "dataset",
-        "title": "Images of cats",
-        "description": "Collection of cat images",
-        "issued": "2022-03-15",
-        "keyword": [
-          "felis catus", 
-          "animal psychology"
-        ],
-        "dataset_id": {
-          "type": "other",
-          "identifier": "12345"
-        },
-        "language": "eng",
-        "metadata": [
-          {
-            "description": "A common metadata standard for datasets",
-            "language": "eng",
-            "metadata_standard_id": {
-              "type": "url",
-              "identifier": "https://example.com/metadata_standards/123"
-            }
-          }
-        ],
-        "personal_data": "no",
-        "data_quality_assurance": [
-          "We will ensure that the preserved copies are of high quality"
-        ],
-        "preservation_statement": "We are going to preserve this data for 20 years",
-        "security_and_privacy": [
-          {
-            "title": "Data security",
-            "description": "We're going to anonymize cat names in the metadata for these images."
-          }
-        ],
-        "sensitive_data": "yes",
-        "technical_resource": [
-          {
-            "name": "Image processing AI",
-            "description": "An example of a technical resource",
-            "dmproadmap_technical_resource_id": {
-              "type": "url",
-              "identifier": "https://rrids.example.org/98765"
-            }
-          }
-        ],
-        "distribution": [
-          {
-            "title": "Distribution of 'Cat images' to 'Random repo'",
-            "access_url": "https://example.edu/datasets/00000",
-            "download_url": "https://example.edu/datasets/00000.gzip",
-            "available_until": "2052-03-15",
-            "byte_size": 1234567890,
-            "data_access": "shared",
-            "format": [
-              "application/vnd.ms-excel"
-            ],
-            "host": {
-              "title": "Random repo",
-              "url": "A generic data repository",
-              "dmproadmap_host_id": {
-                "type": "url",
-                "identifier": "https://hosts.example.org/765675"
-              }
-            },
-            "license": [
-              {
-                "license_ref": "https://licenses.example.org/zyxw",
-                "start_date": "2022-03-15"
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    "language": "eng",
-    "project": [
-      {
-        "title": "Example research project",
-        "description": "Abstract of what we're going to do.",
-        "start": "2015-05-12T00:00:00Z",
-        "end": "2024-05-24T11:32:21-07:00",
-        "funding": [
-          {
-            "name": "National Funding Organization",
-            "funder_id": {
-              "type": "fundref",
-              "identifier": "http://dx.doi.org/10.13039/100005595"
-            },
-            "funding_status": "granted",
-            "grant_id": {
-              "type": "url",
-              "identifier": "https://nfo.example.org/awards/098765"
-            },
-            "dmproadmap_funded_affiliations": [
-              {
-                "name": "Example University (example.edu)",
-                "affiliation_id": {
-                  "type": "ror",
-                  "identifier": "https://ror.org/1234567890"
-                }
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    "dmproadmap_sponsors": [
-      {
-        "name": "Example Photo Lab",
-        "affiliation_id": {
-          "type": "ror",
-          "identifier": "https://ror.org/abcdefg"
-        }
-      }
-    ],
-    "dmproadmap_related_identifiers": [
-      {
-        "descriptor": "cites",
-        "type": "doi",
-        "identifier": "https://doi.org/10.21966/1.566666",
-        "work_type": "dataset"
-      },{
-        "descriptor": "is_referenced_by",
-        "type": "doi",
-        "identifier": "10.1111/fog.12471",
-        "work_type": "article"
-      }
-    ],
-    "dmphub_versions": [
-      { 
-        "timestamp": "2022-01-28T17:52:14+00:00", 
-        "url": "https://example.com/api/v0/dmps/10.12345/ABCDEFG?version=2022-01-28T17:52:14+00:00"
-      },
-      { 
-        "timestamp": "2022-11-13T08:33:10+00:00", 
-        "url": "https://example.com/api/v0/dmps/10.12345/ABCDEFG?version=2022-11-13T08:33:10+00:00"
-      },
-      { 
-        "timestamp": "2021-11-08T19:06:04+00:00", 
-        "url": "https://example.com/api/v0/dmps/10.12345/ABCDEFG?version=2021-11-08T19:06:04+00:00"
-      }
-    ]
-  }
-}
-```
+[<- Top](#table-of-contents)
 
 ## Explanation of DMP JSON contents:
 
@@ -915,3 +709,5 @@ In cases where we note that a parent object (e.g. `contributor`) is not required
   - **timestamp**: _DateTime (UTC) **required**_ - The date and time the version was created. These timestamps are ALWAYS equal to the DMP `modified` timestamp.
   - **url**: _URL **required**_ - A link to fetch the version from the DMPHub API
 ```
+
+[<- Top](#table-of-contents)
