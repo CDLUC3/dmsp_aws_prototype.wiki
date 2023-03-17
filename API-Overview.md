@@ -16,9 +16,598 @@ Where `BASE64(client_id:client_secret)` is your client_id and client_secret sepa
 encoded = Base64.strict_encode64("#{client_id}:#{client_secret}")
 ```
 
+Available Scopes:
+- https://auth.example.com/dev.read
+- https://auth.example.com/dev.write
+- https://auth.example.com/dev.delete
+
 Once you have a valid access_token, you will need to supply it in the Authorization header. For example: `Authorization: [token]`
 
+## Response structures
+
+All API responses are structured in a standard format that looks like the following:
+```
+{
+  "status":200,
+  "requested":"/funders?search=NIH",
+  "requested_at":"2023-02-08T18:49:45621UTC",
+  "total_items":1,
+  "page":1,
+  "per_page":25,
+  "items": [],
+  "errors": []
+}
+```
+
+A successful response will include a 'status' of 2xx and entries in the 'items' array. Error responses with include a 'status' or 4xx or 5xx (depending on the error) and entries in the 'errors' array.
+
+The examples below would all be included in the 'items' array of the response. We omit the standard response structure from these examples for the sake of brevity.
+
 ## Available endpoints
+
+### GET api.dmphub-dev.cdlib.org/dmps/{dmp_id}
+Scope: N/A - this endpoint is publicly accessible
+
+### POST api.dmphub-dev.cdlib.org/dmps
+Scope: 'https://auth.example.com/dev.write'
+
+### POST api.dmphub-dev.cdlib.org/dmps/validate
+Scope: N/A - this endpoint is publicly accessible
+
+### PUT api.dmphub-dev.cdlib.org/dmps/{dmp_id}
+Scope: 'https://auth.example.com/dev.write'
+
+### DELETE api.dmphub-dev.cdlib.org/dmps/{dmp_id}
+Scope: 'https://auth.example.com/dev.delete'
+
+## Forthcoming endpoints
+
+### GET api.dmphub-dev.cdlib.org/me
+Scope: 'https://auth.example.com/dev.write'
+
+Only ever returns the currently signed in user’s information. This will be ‘canned’ during the development phase meaning it will always return Jane Doe’s record)
+```
+{
+  "name": "Doe, Jane",
+  "mbox": "[jane.doe@example.com](mailto:jane.doe@example.com)",
+  "user_id": {
+    "identifier": "https://orcid.org/0000-0000-0000-000X",
+    "type": "orcid"
+  },
+  "affiliation": {
+    "name": "California Digital Library (cdlib.org)",
+    "affiliation_id": {
+"identifier": "https://ror.org/03yrm5c26",
+"type": "ror"
+    }
+  }
+}
+```
+
+### GET api.dmphub-dev.cdlib.org/funders?search=name
+Scope: 'https://auth.example.com/dev.write'
+
+The search query parameter can accept name and or acronym searches (e.g. Massachusetts Institute of Technology or MIT)
+```
+[
+  {
+    "name": "National Institutes of Health (nih.gov)",
+    "funder_id": {
+"identifier": "https://api.crossref.org/funders/100000002",
+"type": "fundref"
+    },
+    "funder_api": "api.dmphub-dev.cdlib.org/funders/100000002/api",
+    "funder_api_label": "Project lookup",
+    "funder_api_guidance": "Please enter your research project title"
+  },
+  {
+    "name": "National Science Foundation (nsf.gov)",
+    "funder_id": {
+"identifier": "[https://api.crossref.org/funders/10000001](https://api.crossref.org/funders/100000001)",
+"type": "fundref"
+    }
+  }
+]
+```
+
+### GET api.dmphub-dev.cdlib.org/orgs?search=name
+Scope: 'https://auth.example.com/dev.write'
+
+The search query parameter can accept name and or acronym searches (e.g. Massachusetts Institute of Technology or MIT)
+```
+[
+  {
+    "name": "California Digital Library (cdlib.org)",
+    "affiliation_id": {
+"identifier": "https://ror.org/03yrm5c26",
+"type": "ror"
+    }
+  }
+]
+```
+
+### GET api.dmphub-dev.cdlib.org/repositories?search=blah
+Scope: 'https://auth.example.com/dev.write'
+
+Searches the re3data registry for repositories and returns them in the 'host' format for a DMP ID.
+```
+[
+  {
+    "title": "Dryad",
+    "description": "Dryad is an international repository of data …",
+    "url": "https://datadryad.org",
+    "dmproadmap_host_id": {
+      "identifier": "https://www.re3data.org/repository/r3d100000044",
+      "type": "url"
+    }
+  }
+]
+```
+
+### GET api.dmphub-dev.cdlib.org/contributor_roles
+Scope: 'https://auth.example.com/dev.write'
+
+The available contributor role options can be obtained by calling this endpoint. Note the default will contain a ‘default’ entry and each one contains a ‘label’ to display to the user.
+```
+[
+  { 
+    "label": "Data Manager",
+    "value": "https://credit.niso.org/contributor-roles/data_curation"
+  },
+  { 
+    "default": "true",
+    "label": "Principal Investigator",
+    "value": "https://credit.niso.org/contributor-roles/investigation"
+  }
+]
+```
+
+### GET api.dmphub-dev.cdlib.org/funders/{funder_id}/api?search=blah
+Scope: 'https://auth.example.com/dev.write'
+
+The ‘funder_id’ in the path should match the Crossref funder id value for the funder record For example: `10000002`. 
+
+Note that this endpoint is intended to be used in conjunction with the `GET api.dmphub-dev.cdlib.org/funders?search=name` endpoint which will return the call for this endpoint. See it's documentation for more details.
+
+If the designated 'funder_id' does not support an API, then this call will return an HTTP 501 'Not Implemented'.
+
+A successful response will return an HTTP 200 and the results as the 'funding' and 'contributor' portions of a DMP ID.
+```
+[
+  {
+    "funding": {
+      "title": "Example Research Project",
+      "description": "Lorem ipsum ...",
+      "dmproadmap_opportunity_number": "ABC123",
+      "dmproadmap_project_number": "zyx987",
+      "start": "2023-09-13",
+      "end": "2026-01-01",
+      "grant_id": {
+        "identifier": "u3h93h35t435t",
+        "type": "other"
+      }
+    },
+    "contributor": [
+      {
+        "name": "Doe, Jane",
+        "contributor_id": {
+          "identifier": "https://orcid.org/0000-0000-0000-000X",
+          "type": "orcid"
+        },
+        "roles": [
+          "http://credit.niso.org/contributor-roles/investigation"
+        ], 
+        "dmproadmap_affiliation": {
+          "name": "California Digital Library (cdlib.org)",
+          "affiliation_id": {
+            "identifier": "https://ror.org/03yrm5c26",
+            "type": "ror"
+          }
+        }
+      }
+    ]
+  }
+]
+```
+
+### GET /dmps/{dmp_id}/narrative
+Scope: N/A - this endpoint is publicly accessible
+
+Returns the DMP narrative document (typically in PDF format).
+
+### DMP Narrative Document Submission: PUT api.dmphub-dev.cdlib.org/dmps/{dmp_id}/narrative
+Scope: 'https://auth.example.com/dev.write'
+
+Uploads a DMP narrative document (preferably as PDF). This endpoint is intended for use after the initial DMP ID has been registered.
+
+A successful response will contain an HTTP 200 and the [full DMP metadata](#full_dmp_metadata) with the addition of the PDF document as an entry to the `dmproadmap_related_identifiers` with a `descriptor` of 'is_metadata_for'.
+
+For example:
+```
+{
+  "dmproadmap_related_identifiers": [
+    {
+      "descriptor": "is_metadata_for",
+      "work_type": "output_management_plan",
+      "type": "url",
+      "identifier": "https://api.dmphub-dev.cdlib.org/dmps/10.12345/ABC123/narrative"
+    }
+  ]
+}
+```
+
+
+## Full DMP metadata
+
+
+
+
+
+Note that ALL of the API calls will require the acquisition of an access token using OAuth2 client_credentials grant flow. See the API documentation for information on how to acquire a token and pass it to these API endpoints.
+
+API Endpoints:
+Fetch currently signed in user info: GET api.dmphub-dev.cdlib.org/me
+
+Funder search: GET api.dmphub-dev.cdlib.org/funders?search=name
+
+Affiliation search: GET api.dmphub-dev.cdlib.org/orgs?search=name
+
+Repository search: GET api.dmphub-dev.cdlib.org/repositories?search=blah
+
+Contributor roles: GET api.dmphub-dev.cdlib.org/contributor_roles
+
+Funder API search: GET api.dmphub-dev.cdlib.org/funders/{funder_id}/api
+
+
+Form submission: POST api.dmphub-dev.cdlib.org/dmps
+The form submission should look like the following example. You can refer to the [API documentation](https://github.com/CDLUC3/dmp-hub-cfn/wiki/API-Overview) for a detailed explanation of each field. Note that the ‘dmp_id’ here should be the one returned by the PDF file upload mentioned above. 
+{
+  "dmp": {
+    "title": "Example Research Project",
+    "description": "Lorem ipsum ...",
+    "language": "eng",
+    "modified": "2022-11-14T22:18:18Z",
+    "created":"2021-11-08T19:06:04Z",
+    "contact": {
+      "name": "Doe PhD., Jane A.",
+      "dmproadmap_affiliation": {
+        "name": "California Digital Library (cdlib.org)",
+        "affiliation_id": {
+          "type": "ror",
+          "identifier": "https://ror.org/03yrm5c26"
+        }
+      },
+      "mbox": "jane.doe@example.com",
+      "contact_id":{ 
+        "type": "orcid",
+        "identifier": "https://orcid.org/0000-0000-0000-000X"
+      }
+    },
+    "contributor": [
+      {
+        "name": "Smith, John",
+        "role": ["http://credit.niso.org/contributor-roles/investigation"],
+        "dmproadmap_affiliation": {
+          "name": "California Digital Library (cdlib.org)",
+          "affiliation_id": {
+            "type": "ror",
+            "identifier": "https://ror.org/03yrm5c26"
+          }
+        },
+        "contributor_id":{ 
+          "type": "orcid",
+          "identifier": "https://orcid.org/0000-0000-0000-000Z"
+        }
+      }
+    ],
+    "dmp_id": {
+      "identifier": "dmps/3824g4g24g.pdf",
+      "type": "file"
+    },
+    "project": [
+      {
+        "title": "Example Research Project",
+        "description": "Lorem ipsum ...",
+        "start": "2015-05-12",
+        "end": "2024-11-29",
+        "funding": [
+          {
+            "name": "National Institutes of Health (nih.gov)",
+            "funder_id": {
+              "type": "crossref",
+              "identifier": "https://api.crossref.org/funders/100000002"
+            },
+            "dmproadmap_opportunity_number": "ABC123",
+            "dmproadmap_project_number": "zyx987",
+            "funding_status": "granted",
+            "grant_id": {
+              "type": "other",
+              "identifier": "u3h93h35t435t"
+            }
+          }
+        ]
+      }
+    ],
+    "dataset": [
+      {
+        "title": "Generic dataset",
+        "type": "dataset",
+        "personal_data": "yes",
+        "sensitive_data": "no",
+        "distribution": [
+          {
+            "title": "Distribution to Dryad",
+            "data_access": "open",
+            "host": {
+              "title": "Dryad",
+              "description": "Dryad is a great repository ...",
+              "url": "https://datadryad.org",
+              "dmproadmap_host_id": {
+                "type": "url",
+                "identifier": "https://www.re3data.org/api/v1/repository/555555555555"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+
+Notes on fields:
+The top level DMP ‘title’ and ‘description’ should contain the same values as the project ‘title’ and ‘description’.
+Default the language to ‘eng’ for now
+The ‘modified’ and ‘created’ timestamps should be the date/time of submission
+
+
+
+You can use the `POST api.dmphub-dev.cdlib.org/dmps/validate` during development to validate that your intended JSON payload for this call is valid. The response will contain detailed error information. 
+
+A successful response will include an HTTP 201 and the DMP metadata you passed in. The ‘dmp_id’ field will now contain the registered DMP ID. (Note that the rest of the metadata is excluded here for brevity)
+{
+  "dmp": {
+    "dmp_id": {
+"identifier": "https://doi.org/10.12345/ABC123",
+"type": "doi"
+    }
+  }
+}
+
+Fetch currently signed in user info: GET api.dmphub-dev.cdlib.org/me
+Only ever returns the currently signed in user’s information. This will be ‘canned’ during the development phase meaning it will always return Jane Doe’s record)
+{
+  "name": "Doe, Jane",
+  "mbox": "[jane.doe@example.com](mailto:jane.doe@example.com)",
+  "user_id": {
+    "identifier": "https://orcid.org/0000-0000-0000-000X",
+    "type": "orcid"
+  },
+  "affiliation": {
+    "name": "California Digital Library (cdlib.org)",
+    "affiliation_id": {
+"identifier": "https://ror.org/03yrm5c26",
+"type": "ror"
+    }
+  }
+}
+Funder search: GET api.dmphub-dev.cdlib.org/funders?search=name
+The search query parameter can accept name and or acronym searches (e.g. Massachusetts Institute of Technology or MIT)
+[
+  {
+    "name": "National Institutes of Health (nih.gov)",
+    "funder_id": {
+"identifier": "https://api.crossref.org/funders/100000002",
+"type": "fundref"
+    },
+    "funder_api": "api.dmphub-dev.cdlib.org/funders/100000002/api",
+    "funder_api_label": "Project lookup",
+    "funder_api_guidance": "Please enter your research project title"
+  },
+  {
+    "name": "National Science Foundation (nsf.gov)",
+    "funder_id": {
+"identifier": "[https://api.crossref.org/funders/10000001](https://api.crossref.org/funders/100000001)",
+"type": "fundref"
+    }
+  }
+]
+
+Affiliation search: GET api.dmphub-dev.cdlib.org/orgs?search=name
+The search query parameter can accept name and or acronym searches (e.g. Massachusetts Institute of Technology or MIT)
+[
+  {
+    "name": "California Digital Library (cdlib.org)",
+    "affiliation_id": {
+"identifier": "https://ror.org/03yrm5c26",
+"type": "ror"
+    }
+  }
+]
+Repository search: GET api.dmphub-dev.cdlib.org/repositories?search=blah
+The search query parameter can accept the name of the repository
+[
+  {
+    "title": "Dryad",
+    "description": "Dryad is an international repository of data …",
+    "url": "https://datadryad.org",
+    "dmproadmap_host_id": {
+      "identifier": "https://www.re3data.org/repository/r3d100000044",
+      "type": "url"
+    }
+  }
+]
+Contributor roles: GET api.dmphub-dev.cdlib.org/contributor_roles
+The available contributor role options can be obtained by calling this endpoint. Note the default will contain a ‘default’ entry and each one contains a ‘label’ to display to the user.
+[
+  { 
+    "label": "Data Manager",
+    "value": "https://credit.niso.org/contributor-roles/data_curation"
+  },
+  { 
+    "default": "true",
+    "label": "Principal Investigator",
+    "value": "https://credit.niso.org/contributor-roles/investigation"
+  }
+]
+Funder API search: GET api.dmphub-dev.cdlib.org/funders/{funder_id}/api
+The ‘funder_id’ in the path should match the crossref value for the funder record (see results of the funder search above. For example ‘10000002’). Results from funder APIs (we will only start with National Institutes of Health (NIH) record initially, additional ones added later will supply the same standardized response):
+[
+  {
+    "title": "Example Research Project",
+    "description": "Lorem ipsum ...",
+    "dmproadmap_opportunity_number": "ABC123",
+    "dmproadmap_project_number": "zyx987",
+    "start": "2023-09-13",
+    "end": "2026-01-01",
+    "grant_id": {
+      "identifier": "u3h93h35t435t",
+      "type": "other"
+    },
+    "contributor": [
+      {
+        "name": "Doe, Jane",
+        "contributor_id": {
+          "identifier": "https://orcid.org/0000-0000-0000-000X",
+          "type": "orcid"
+        },
+	 "roles": [
+          "http://credit.niso.org/contributor-roles/investigation"
+        ], 
+        "dmproadmap_affiliation": {
+          "name": "California Digital Library (cdlib.org)",
+          "affiliation_id": {
+            "identifier": "https://ror.org/03yrm5c26",
+            "type": "ror"
+          }
+        }
+      }
+    ]
+  }
+]
+
+Form submission: POST api.dmphub-dev.cdlib.org/dmps/narrative
+The file upload portion of the form submission. Do this as step 1. Use this endpoint to upload the PDF file. The value in the response should be used as the ‘dmp_id’ in the final forma submission (see the ‘POST api.dmphub-dev.cdlib.org/dmps’ api spec)
+
+A successful response will contain an HTTP 201 and a temporary identifier for the DMP. This identifier will be used to connect the uploaded PDF to the subsequent form submission.
+{
+  "dmp_id": {
+    "identifier": "dmps/3824g4g24g.pdf",
+    "type": "file"
+  }
+}
+Form submission: POST api.dmphub-dev.cdlib.org/dmps
+The form submission should look like the following example. You can refer to the [API documentation](https://github.com/CDLUC3/dmp-hub-cfn/wiki/API-Overview) for a detailed explanation of each field. Note that the ‘dmp_id’ here should be the one returned by the PDF file upload mentioned above. 
+{
+  "dmp": {
+    "title": "Example Research Project",
+    "description": "Lorem ipsum ...",
+    "language": "eng",
+    "modified": "2022-11-14T22:18:18Z",
+    "created":"2021-11-08T19:06:04Z",
+    "contact": {
+      "name": "Doe PhD., Jane A.",
+      "dmproadmap_affiliation": {
+        "name": "California Digital Library (cdlib.org)",
+        "affiliation_id": {
+          "type": "ror",
+          "identifier": "https://ror.org/03yrm5c26"
+        }
+      },
+      "mbox": "jane.doe@example.com",
+      "contact_id":{ 
+        "type": "orcid",
+        "identifier": "https://orcid.org/0000-0000-0000-000X"
+      }
+    },
+    "contributor": [
+      {
+        "name": "Smith, John",
+        "role": ["http://credit.niso.org/contributor-roles/investigation"],
+        "dmproadmap_affiliation": {
+          "name": "California Digital Library (cdlib.org)",
+          "affiliation_id": {
+            "type": "ror",
+            "identifier": "https://ror.org/03yrm5c26"
+          }
+        },
+        "contributor_id":{ 
+          "type": "orcid",
+          "identifier": "https://orcid.org/0000-0000-0000-000Z"
+        }
+      }
+    ],
+    "dmp_id": {
+      "identifier": "dmps/3824g4g24g.pdf",
+      "type": "file"
+    },
+    "project": [
+      {
+        "title": "Example Research Project",
+        "description": "Lorem ipsum ...",
+        "start": "2015-05-12",
+        "end": "2024-11-29",
+        "funding": [
+          {
+            "name": "National Institutes of Health (nih.gov)",
+            "funder_id": {
+              "type": "crossref",
+              "identifier": "https://api.crossref.org/funders/100000002"
+            },
+            "dmproadmap_opportunity_number": "ABC123",
+            "dmproadmap_project_number": "zyx987",
+            "funding_status": "granted",
+            "grant_id": {
+              "type": "other",
+              "identifier": "u3h93h35t435t"
+            }
+          }
+        ]
+      }
+    ],
+    "dataset": [
+      {
+        "title": "Generic dataset",
+        "type": "dataset",
+        "personal_data": "yes",
+        "sensitive_data": "no",
+        "distribution": [
+          {
+            "title": "Distribution to Dryad",
+            "data_access": "open",
+            "host": {
+              "title": "Dryad",
+              "description": "Dryad is a great repository ...",
+              "url": "https://datadryad.org",
+              "dmproadmap_host_id": {
+                "type": "url",
+                "identifier": "https://www.re3data.org/api/v1/repository/555555555555"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+
+Notes on fields:
+The top level DMP ‘title’ and ‘description’ should contain the same values as the project ‘title’ and ‘description’.
+Default the language to ‘eng’ for now
+The ‘modified’ and ‘created’ timestamps should be the date/time of submission
+
+
+
+You can use the `POST api.dmphub-dev.cdlib.org/dmps/validate` during development to validate that your intended JSON payload for this call is valid. The response will contain detailed error information. 
+
+A successful response will include an HTTP 201 and the DMP metadata you passed in. The ‘dmp_id’ field will now contain the registered DMP ID. (Note that the rest of the metadata is excluded here for brevity)
+{
+  "dmp": {
+    "dmp_id": {
+"identifier": "https://doi.org/10.12345/ABC123",
+"type": "doi"
+    }
+  }
+}
 
 You can find your API's Invoke URL in the AWS console by navigating to the API Gateway -> Stages -> v0 page.
 
