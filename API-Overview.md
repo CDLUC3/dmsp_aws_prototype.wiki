@@ -113,20 +113,14 @@ Will return a JSON object. For example:
                 "funding_status": "granted"
               }
             ],
+            "dmproadmap_opportunity_number": "Award-123",
+            "dmproadmap_project_number": "prj-XYZ987-UCB",
             "title": "Pet Sounds"
           }
         ],
         "language": "eng",
         "modified": "2022-11-14T22:18:18Z",
         "dmproadmap_external_system_identifier": "https://doi.org/10.48321/D1CW23",
-        "contact": {
-          "contact_id": {
-            "type": "orcid",
-            "identifier": "https://orcid.org/0000-0000-0000-000Y"
-          },
-          "name":"Brian Wilson",
-          "mbox":"bwilson@example.edu"
-        },
         "created":"2021-11-08T19:06:04Z",
         "dmproadmap_related_identifiers": [
           {
