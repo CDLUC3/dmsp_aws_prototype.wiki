@@ -17,15 +17,19 @@ encoded = Base64.strict_encode64("#{client_id}:#{client_secret}")
 ```
 
 Available Scopes:
-- https://auth.example.com/dev.read
-- https://auth.example.com/dev.write
-- https://auth.example.com/dev.delete
+- `https://auth.example.com/dev.read`
+- `https://auth.example.com/dev.write`
+- `https://auth.example.com/dev.delete`
 
 Once you have a valid access_token, you will need to supply it in the Authorization header. For example: `Authorization: [token]`
 
+## Standard Headers
+
+Aside from the `Authorization` header required by any endpoint that requires a Scope, you should also include and 'Accept' header and a 'Content-Type' header. The values for both are always `application/json` unless otherwise noted.
+
 ## Response structures
 
-All API responses are structured in a standard format that looks like the following:
+All API responses are structured in a standard format:
 ```
 {
   "status":200,
@@ -43,10 +47,33 @@ A successful response will include a 'status' of 2xx and entries in the 'items' 
 
 The examples below would all be included in the 'items' array of the response. We omit the standard response structure from these examples for the sake of brevity.
 
+## Pagination
+
+The standard response includes information to help you traverse the possible results from the endpoint. 
+- `total_items` provides you with the number of potential records available from the endpoint.
+- `page` the current page you are on
+- `per_page` the number of items included on the page
+- `first` a link to the first page (assuming there are more than 1 page)
+- `last` a link to the last page (assuming there are more than 1 page)
+- `prev` a link to the prior page (assuming there are more than 1 page and you are not on the 1st page)
+- `next` a link to the next page (assuming there are more than 1 page and you are not on the last page)
+
+For endpoints that allow it, you can specify the total number of items `per_page` you would like to receive (default: 25, maximum: 250) and which `page` (default: 1) you would like to receive. For example: `endpoint?page=3&per_page=100`
+
 ## Available endpoints
 
 ### GET api.dmphub-dev.cdlib.org/dmps/{dmp_id}
-Scope: N/A - this endpoint is publicly accessible
+
+Returns the specified DMP ID metadata.
+
+- Required Scope: N/A - this endpoint is publicly accessible
+- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`)
+- Query Param(s): `version` is the version's date-time stamp (e.g. `2023-02-01T13:09:03+00:00`). 
+- Successful Response Code: 200
+
+A successful response will include the full DMP ID metadata. Note that if no `version` is specified the latest version will be returned.
+
+See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
 ### POST api.dmphub-dev.cdlib.org/dmps
 Scope: 'https://auth.example.com/dev.write'
@@ -62,32 +89,15 @@ Scope: 'https://auth.example.com/dev.delete'
 
 ## Forthcoming endpoints
 
-### GET api.dmphub-dev.cdlib.org/me
-Scope: 'https://auth.example.com/dev.write'
-
-Only ever returns the currently signed in user’s information. This will be ‘canned’ during the development phase meaning it will always return Jane Doe’s record)
-```
-{
-  "name": "Doe, Jane",
-  "mbox": "[jane.doe@example.com](mailto:jane.doe@example.com)",
-  "user_id": {
-    "identifier": "https://orcid.org/0000-0000-0000-000X",
-    "type": "orcid"
-  },
-  "affiliation": {
-    "name": "California Digital Library (cdlib.org)",
-    "affiliation_id": {
-"identifier": "https://ror.org/03yrm5c26",
-"type": "ror"
-    }
-  }
-}
-```
-
 ### GET api.dmphub-dev.cdlib.org/funders?search=name
-Scope: 'https://auth.example.com/dev.write'
 
-The search query parameter can accept name and or acronym searches (e.g. Massachusetts Institute of Technology or MIT)
+Allows you to search the list of available funder organizations. 
+
+- Required Scope: `https://auth.example.com/dev.write`
+- Query Param(s): `search` expects the name, acronym, or domain of the funder (e.g. 'National Institutes of Health', 'NIH' or 'nih.gov')
+- Successful Response Code: 200
+
+Example of the `items` array for a successful response:
 ```
 [
   {
@@ -110,10 +120,17 @@ The search query parameter can accept name and or acronym searches (e.g. Massach
 ]
 ```
 
-### GET api.dmphub-dev.cdlib.org/orgs?search=name
-Scope: 'https://auth.example.com/dev.write'
+Note the first example contains `funder_api` fields. The presence of these fields indicates that you can query the funder to help find a research project proposal. This can aid in the automated population of DMP metadata.
 
-The search query parameter can accept name and or acronym searches (e.g. Massachusetts Institute of Technology or MIT)
+### GET api.dmphub-dev.cdlib.org/orgs?search=name
+
+Allows you to search the list of available organizations and institutions. 
+
+- Required Scope: `https://auth.example.com/dev.write`
+- Query Param(s): `search` expects the name, acronym, or domain of the funder (e.g. 'California Digital Library', 'CDL' or 'cdlib.org')
+- Successful Response Code: 200
+
+Example of the `items` array for a successful response:
 ```
 [
   {
@@ -127,9 +144,14 @@ The search query parameter can accept name and or acronym searches (e.g. Massach
 ```
 
 ### GET api.dmphub-dev.cdlib.org/repositories?search=blah
-Scope: 'https://auth.example.com/dev.write'
 
-Searches the re3data registry for repositories and returns them in the 'host' format for a DMP ID.
+Allows you to search the list of available research output repositories. 
+
+- Required Scope: `https://auth.example.com/dev.write`
+- Query Param(s): `search` expects the name or domain of the repository (e.g. 'Dryad' or 'data dryad.org')
+- Successful Response Code: 200
+
+Example of the `items` array for a successful response:
 ```
 [
   {
@@ -145,9 +167,13 @@ Searches the re3data registry for repositories and returns them in the 'host' fo
 ```
 
 ### GET api.dmphub-dev.cdlib.org/contributor_roles
-Scope: 'https://auth.example.com/dev.write'
 
-The available contributor role options can be obtained by calling this endpoint. Note the default will contain a ‘default’ entry and each one contains a ‘label’ to display to the user.
+Allows you to search the list of available contributor roles. 
+
+- Required Scope: `https://auth.example.com/dev.write`
+- Successful Response Code: 200
+
+Example of the `items` array for a successful response:
 ```
 [
   { 
@@ -162,16 +188,27 @@ The available contributor role options can be obtained by calling this endpoint.
 ]
 ```
 
+Note the default role will contain a ‘default’ entry and each entry contains a ‘label’ to display to the user.
+
 ### GET api.dmphub-dev.cdlib.org/funders/{funder_id}/api?search=blah
-Scope: 'https://auth.example.com/dev.write'
+
+- Required Scope: `https://auth.example.com/dev.write`
+- Path Param(s): `funder_id` should match the Crossref funder id returned by a result from `api.dmphub-dev.cdlib.org/funders`
+- Query Param(s): The `search` param should contain the value that the API is looking for. This is typically the title of the research project or the award number, but check the response from `api.dmphub-dev.cdlib.org/funders` for guidance.
+- Successful Response Code: 200
 
 The ‘funder_id’ in the path should match the Crossref funder id value for the funder record For example: `10000002`. 
 
-Note that this endpoint is intended to be used in conjunction with the `GET api.dmphub-dev.cdlib.org/funders?search=name` endpoint which will return the call for this endpoint. See it's documentation for more details.
+Note that this endpoint is intended to be used in conjunction with the `GET api.dmphub-dev.cdlib.org/funders?search=name` endpoint which will return the call for this endpoint. See it's documentation for more details. 
 
 If the designated 'funder_id' does not support an API, then this call will return an HTTP 501 'Not Implemented'.
 
-A successful response will return an HTTP 200 and the results as the 'funding' and 'contributor' portions of a DMP ID.
+- Required Scope: `https://auth.example.com/dev.write`
+- Path Param(s): `funder_id` should match the Crossref funder id returned by a result from `api.dmphub-dev.cdlib.org/funders`
+- Query Param(s): The `search` param should contain the value that the API is looking for. This is typically the title of the research project or the award number, but check the response from `api.dmphub-dev.cdlib.org/funders` for guidance.
+- Successful Response Code: 200
+
+Example of the `items` array for a successful response:
 ```
 [
   {
@@ -210,19 +247,31 @@ A successful response will return an HTTP 200 and the results as the 'funding' a
 ]
 ```
 
-### GET /dmps/{dmp_id}/narrative
-Scope: N/A - this endpoint is publicly accessible
+Note that the items returned by this endpoint are meant to facilitate the pre-population of a DMP metadata record.
 
-Returns the DMP narrative document (typically in PDF format).
+### GET /dmps/{dmp_id}/narrative
+
+Retrieves the DMP narrative document for download. 
+
+- Required Scope: N/A - this endpoint is publicly accessible
+- Path Param(s): `dmp_id` the DMP ID you are uploading the document for. Do not include the protocol (e.g. `doi.org/10.12345/ABC123`)
+- Header(s): You should specify `Accept: application/pdf`
+- Successful Response Code: 200
+
+Note that this endpoint will return an HTTP 403 if the document does not exist. 
+
+You can tell if a DMP ID has a narrative document by the presence of the `dmproadmap_related_identifiers` array with an entry for `"descriptor": "is_metadata_for"` and `"work_type": "output_management_plan"`. That entry will contain the URL for this endpoint.
 
 ### DMP Narrative Document Submission: PUT api.dmphub-dev.cdlib.org/dmps/{dmp_id}/narrative
-Scope: 'https://auth.example.com/dev.write'
 
-Uploads a DMP narrative document (preferably as PDF). This endpoint is intended for use after the initial DMP ID has been registered.
+Uploads a DMP narrative document (preferably as PDF). 
 
-A successful response will contain an HTTP 200 and the [full DMP metadata](#full_dmp_metadata) with the addition of the PDF document as an entry to the `dmproadmap_related_identifiers` with a `descriptor` of 'is_metadata_for'.
+- Required Scope: `https://auth.example.com/dev.write`
+- Path Param(s): `dmp_id` the DMP ID you are uploading the document for. Do not include the protocol (e.g. `doi.org/10.12345/ABC123`)
+- Header(s): You should specify `Content-Type: application/pdf`
+- Successful Response Code: 200
 
-For example:
+A successful response will contain the [full DMP metadata](#full_dmp_metadata) with the addition of the PDF document as an entry to the `dmproadmap_related_identifiers` with a `descriptor` of 'is_metadata_for'. For example:
 ```
 {
   "dmproadmap_related_identifiers": [
@@ -239,28 +288,48 @@ For example:
 
 ## Full DMP metadata
 
+The following is an example of the bare minimum amount of metadata needed for a valid DMP ID:
+```
+{
+  "dmp": {
+    "title": "Example Research Project",
+    "modified": "2022-11-14T22:18:18Z",
+    "created":"2021-11-08T19:06:04Z",
+    "contact": {
+      "name": "Doe PhD., Jane A.",
+      "dmproadmap_affiliation": {
+        "name": "California Digital Library (cdlib.org)",
+        "affiliation_id": {
+          "type": "ror",
+          "identifier": "https://ror.org/03yrm5c26"
+        }
+      },
+      "mbox": "jane.doe@example.com",
+      "contact_id":{ 
+        "type": "orcid",
+        "identifier": "https://orcid.org/0000-0000-0000-000X"
+      }
+    },
+    "dmp_id": {
+      "identifier": "https://example.com/data_management_plans/u9345ht9h35",
+      "type": "url"
+    },
+    "project": [
+      {
+        "title": "Example Research Project"
+      }
+    ],
+    "dataset": [
+      {
+        "title": "Recordings of the great horned owl"
+      }
+    ]
+  }
+}
+```
 
-
-
-
-Note that ALL of the API calls will require the acquisition of an access token using OAuth2 client_credentials grant flow. See the API documentation for information on how to acquire a token and pass it to these API endpoints.
-
-API Endpoints:
-Fetch currently signed in user info: GET api.dmphub-dev.cdlib.org/me
-
-Funder search: GET api.dmphub-dev.cdlib.org/funders?search=name
-
-Affiliation search: GET api.dmphub-dev.cdlib.org/orgs?search=name
-
-Repository search: GET api.dmphub-dev.cdlib.org/repositories?search=blah
-
-Contributor roles: GET api.dmphub-dev.cdlib.org/contributor_roles
-
-Funder API search: GET api.dmphub-dev.cdlib.org/funders/{funder_id}/api
-
-
-Form submission: POST api.dmphub-dev.cdlib.org/dmps
-The form submission should look like the following example. You can refer to the [API documentation](https://github.com/CDLUC3/dmp-hub-cfn/wiki/API-Overview) for a detailed explanation of each field. Note that the ‘dmp_id’ here should be the one returned by the PDF file upload mentioned above. 
+The following is an example of a complete DMP ID metadata record:
+```
 {
   "dmp": {
     "title": "Example Research Project",
@@ -301,9 +370,36 @@ The form submission should look like the following example. You can refer to the
       }
     ],
     "dmp_id": {
-      "identifier": "dmps/3824g4g24g.pdf",
+      "identifier": "https://doi.org/10.12345/ABC123",
       "type": "file"
     },
+    "dmproadmap_related_identifiers": [
+      {
+        "work_type": "output_management_plan",
+        "descriptor": "is_metadata_for",
+        "type": "url",
+        "identifier": "https://api.dmphubdev.cdlib.org/dmps/doi.org/10.12345/ABC123/narrative" 
+      },
+      {
+        "work_type": "software",
+        "descriptor": "references",
+        "type": "url",
+        "identifier": "https://github.com/CDLUC3/dmp-hub-cfn" 
+      }
+    ],
+    "dmproadmap_research_facilities": [
+      {
+        "name": "Organic and Analytical Chemistry Laboratory",
+        "type": "laboratory",
+        "facility_id": {
+          "type": "ror",
+          "identifier": "https://ror.org/04e8pda19"
+        }
+      }
+    ],
+    "ethical_issues_description": "The research output may contain PII that will need to be anonymized",
+    "ethical_issues_exist": "yes",
+    "ethical_issues_report": "https://example.com/privacy_policies.html",
     "project": [
       {
         "title": "Example Research Project",
@@ -323,21 +419,49 @@ The form submission should look like the following example. You can refer to the
             "grant_id": {
               "type": "other",
               "identifier": "u3h93h35t435t"
-            }
+            },
+            "dmproadmap_funded_affiliations": [
+              {
+                "name": "California Digital Library (cdlib.org)",
+                "affiliation_id": {
+                  "type": "ror",
+                  "identifier": "https://ror.org/03yrm5c26"
+                }
+              }
+            ]
           }
         ]
       }
     ],
+    "cost": [
+      {
+        "title": "Annual Preservation",
+        "currency_code": "usd",
+        "description": "The annual cost to preserve the datasets ...",
+        "value": 242
+      }
+    ],
     "dataset": [
       {
-        "title": "Generic dataset",
+        "title": "Recordings of the great horned owl",
         "type": "dataset",
+        "description": "We will collect recordings of the great horned owl in the ...",
         "personal_data": "yes",
         "sensitive_data": "no",
+        "data_quality_assurance": [
+          "We will use standard naming conventions for the datasets and audio recordings"
+        ],
+        "dataset_id": {
+          "identifier": "99999999",
+          "type": "other"
+        },
         "distribution": [
           {
             "title": "Distribution to Dryad",
             "data_access": "open",
+            "description": "The primary distribution of the dataset ...",
+            "byte_size": 23567456,
+            "available_until": "2034-12-31",
             "host": {
               "title": "Dryad",
               "description": "Dryad is a great repository ...",
@@ -346,6 +470,43 @@ The form submission should look like the following example. You can refer to the
                 "type": "url",
                 "identifier": "https://www.re3data.org/api/v1/repository/555555555555"
               }
+            },
+            "license": [
+              {
+                "license_ref": "https://creativecommons.org/licenses/by/4.0/",
+                "start_date": "2023-12-31"
+              }
+            ]
+          }
+        ],
+        "issued": "2024-12-31",
+        "keyword": [
+          "biology"
+        ],
+        "metadata": [
+          {
+            "description": "Dublin Core",
+            "language": "eng",
+            "metadata_standard_id": {
+              "identifier": "https://doi.org/10.25504/FAIRsharing.3nx7t",
+              "type": "doi"
+            }
+          }
+        ],
+        "preservation_statement": "The outputs will be shared on the Dryad repository, a professionally managed data repository ...",
+        "security_and_privacy": [
+          {
+            "title": "Oversight of Data Management and Sharing",
+            "description": "My research assistant, will be responsible by anonymizing and archiving the data ..."
+          }
+        ],
+        "technical_resource": [
+          {
+            "name": "Telescope",
+            "description": "Open source web application that tracks progress of jobs submitted to remote servers ...",
+            "dmproadmap_technical_resource_id": {
+              "identifier": "https://scicrunch.org/resolver/RRID:SCR_017626",
+              "type": "rrid",
             }
           }
         ]
@@ -353,11 +514,7 @@ The form submission should look like the following example. You can refer to the
     ]
   }
 }
-
-Notes on fields:
-The top level DMP ‘title’ and ‘description’ should contain the same values as the project ‘title’ and ‘description’.
-Default the language to ‘eng’ for now
-The ‘modified’ and ‘created’ timestamps should be the date/time of submission
+```
 
 
 
@@ -590,34 +747,11 @@ The form submission should look like the following example. You can refer to the
   }
 }
 
-Notes on fields:
-The top level DMP ‘title’ and ‘description’ should contain the same values as the project ‘title’ and ‘description’.
-Default the language to ‘eng’ for now
-The ‘modified’ and ‘created’ timestamps should be the date/time of submission
 
 
 
-You can use the `POST api.dmphub-dev.cdlib.org/dmps/validate` during development to validate that your intended JSON payload for this call is valid. The response will contain detailed error information. 
+***********************************************************************
 
-A successful response will include an HTTP 201 and the DMP metadata you passed in. The ‘dmp_id’ field will now contain the registered DMP ID. (Note that the rest of the metadata is excluded here for brevity)
-{
-  "dmp": {
-    "dmp_id": {
-"identifier": "https://doi.org/10.12345/ABC123",
-"type": "doi"
-    }
-  }
-}
-
-You can find your API's Invoke URL in the AWS console by navigating to the API Gateway -> Stages -> v0 page.
-
-### `GET [api-url]/dmps/{dmp_id+}` 
-Fetch a single DMP. `dmp_id` is the DMP's DMP ID (e.g. `10.12345/ABC123`). A successful response will include an HTTP status code of 200 and the DMP's metadata as a JSON object. 
-```
-curl -v -H 'Authorization: [token]' https://api.dmphub-dev.cdlib.org/dmps/12345/ABC123
-```
-
-Will return a JSON object. For example:
 ```
 {
   "status":200,
