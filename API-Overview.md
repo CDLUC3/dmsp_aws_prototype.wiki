@@ -131,7 +131,16 @@ A successful response will include the full DMP ID metadata. The `dmphub_version
 See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
 ### DELETE api.dmphub-dev.cdlib.org/dmps/{dmp_id}
-Scope: 'https://auth.example.com/dev.delete'
+
+Tombstone the specified DMP ID
+
+- Required Scope: `https://auth.example.com/delete`
+- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`) 
+- Successful Response Code: 200
+
+A successful response will include the full DMP ID metadata. 
+
+See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
 [<- Top](#table-of-contents)
 
