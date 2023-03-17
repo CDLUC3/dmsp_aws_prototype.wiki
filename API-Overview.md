@@ -91,9 +91,9 @@ Will return a JSON object. For example:
         ],
         "project": [
           {
-            "start": "2015-05-12T00:00:00Z",
+            "start": "2015-05-12",
             "description": "<p>11th studio album by the American rock band the Beach Boys, released on May 16, 1966.</p>",
-            "end": "2024-11-29T19:48:57Z",
+            "end": "2024-11-29",
             "funding": [
               {
                 "name": "Capital Records (example.gov)",
