@@ -32,7 +32,7 @@ Available Scopes:
 - `https://auth.example.com/dev.write`
 - `https://auth.example.com/dev.delete`
 
-Once you have a valid access_token, you will need to supply it in the Authorization header. For example: `Authorization: [token]`
+Once you have a valid access_token, you will need to supply it in the Authorization header. For example: `Authorization: Bearer [token]`
 
 [<- Top](#table-of-contents)
 
