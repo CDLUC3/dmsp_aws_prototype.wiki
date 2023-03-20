@@ -28,9 +28,10 @@ encoded = Base64.strict_encode64("#{client_id}:#{client_secret}")
 ```
 
 Available Scopes:
-- `https://auth.example.com/dev.read`
-- `https://auth.example.com/dev.write`
-- `https://auth.example.com/dev.delete`
+- `https://api.dmphub-dev.cdlib.org/dev.read`
+- `https://api.dmphub-dev.cdlib.org/dev.write`
+- `https://api.dmphub-dev.cdlib.org/dev.delete`
+- `https://api.dmphub-dev.cdlib.org/dev.upload`
 
 Once you have a valid access_token, you will need to supply it in the Authorization header. For example: `Authorization: Bearer [token]`
 
@@ -99,7 +100,7 @@ See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
 Registers a new DMP ID.
 
-- Required Scope: `https://auth.example.com/dev.write`
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.write`
 - Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
 - Successful Response Code: 201
 
@@ -121,7 +122,7 @@ A successful response will include 'The JSON is valid' in the `items` array. An 
 
 Update the specified DMP ID metadata
 
-- Required Scope: `https://auth.example.com/dev.write`
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.write`
 - Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`) 
 - Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
 - Successful Response Code: 200
@@ -134,7 +135,7 @@ See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
 Tombstone the specified DMP ID
 
-- Required Scope: `https://auth.example.com/delete`
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.delete`
 - Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`) 
 - Successful Response Code: 200
 
@@ -150,7 +151,7 @@ See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
 Allows you to search the list of available funder organizations. 
 
-- Required Scope: `https://auth.example.com/dev.write`
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
 - Query Param(s): `search` expects the name, acronym, or domain of the funder (e.g. 'National Institutes of Health', 'NIH' or 'nih.gov')
 - Successful Response Code: 200
 
@@ -183,7 +184,7 @@ Note the first example contains `funder_api` fields. The presence of these field
 
 Allows you to search the list of available organizations and institutions. 
 
-- Required Scope: `https://auth.example.com/dev.write`
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
 - Query Param(s): `search` expects the name, acronym, or domain of the funder (e.g. 'California Digital Library', 'CDL' or 'cdlib.org')
 - Successful Response Code: 200
 
@@ -204,7 +205,7 @@ Example of the `items` array for a successful response:
 
 Allows you to search the list of available research output repositories. 
 
-- Required Scope: `https://auth.example.com/dev.write`
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
 - Query Param(s): `search` expects the name or domain of the repository (e.g. 'Dryad' or 'data dryad.org')
 - Successful Response Code: 200
 
@@ -227,7 +228,7 @@ Example of the `items` array for a successful response:
 
 Allows you to search the list of available contributor roles. 
 
-- Required Scope: `https://auth.example.com/dev.write`
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
 - Successful Response Code: 200
 
 Example of the `items` array for a successful response:
@@ -249,7 +250,7 @@ Note the default role will contain a ‘default’ entry and each entry contains
 
 ### GET api.dmphub-dev.cdlib.org/funders/{funder_id}/api?search=blah
 
-- Required Scope: `https://auth.example.com/dev.write`
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
 - Path Param(s): `funder_id` should match the Crossref funder id returned by a result from `api.dmphub-dev.cdlib.org/funders`
 - Query Param(s): The `search` param should contain the value that the API is looking for. This is typically the title of the research project or the award number, but check the response from `api.dmphub-dev.cdlib.org/funders` for guidance.
 - Successful Response Code: 200
@@ -323,7 +324,7 @@ You can tell if a DMP ID has a narrative document by the presence of the `dmproa
 
 Uploads a DMP narrative document (preferably as PDF). 
 
-- Required Scope: `https://auth.example.com/dev.write`
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.upload`
 - Path Param(s): `dmp_id` the DMP ID you are uploading the document for. Do not include the protocol (e.g. `doi.org/10.12345/ABC123`)
 - Header(s): You should specify `Content-Type: application/pdf`
 - Successful Response Code: 200
