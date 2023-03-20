@@ -19,8 +19,8 @@ The API supports the OAuth2 `client_credentials` grant flow. You need to call th
 ```
 curl -v -H 'Authorization: Basic BASE64(client_id:client_secret)' / 
         -H 'Content-Type: application/x-www-form-urlencoded' /
-        -d 'grant_type=client_credentials&scope=https://auth.example.com/dev.read https://auth.example.com/dev.write' /
-   https://auth.example.com/oauth2/token
+        -d 'grant_type=client_credentials&scope=https://api.dmphub-dev.cdlib.org/dev.read https://api.dmphub-dev.cdlib.org/dev.write' /
+   https://auth.api.dmphub-dev.cdlib.org/oauth2/token
 ```
 Where `BASE64(client_id:client_secret)` is your client_id and client_secret separated by a colon and encoded as Base64. Here is an example of how to do that in ruby:
 ```
@@ -261,7 +261,7 @@ Note that this endpoint is intended to be used in conjunction with the `GET api.
 
 If the designated 'funder_id' does not support an API, then this call will return an HTTP 501 'Not Implemented'.
 
-- Required Scope: `https://auth.example.com/dev.write`
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.write`
 - Path Param(s): `funder_id` should match the Crossref funder id returned by a result from `api.dmphub-dev.cdlib.org/funders`
 - Query Param(s): The `search` param should contain the value that the API is looking for. This is typically the title of the research project or the award number, but check the response from `api.dmphub-dev.cdlib.org/funders` for guidance.
 - Successful Response Code: 200
@@ -580,15 +580,15 @@ The following is an example of a complete DMP ID metadata record:
     "dmphub_versions": [
       { 
         "timestamp": "2022-01-28T17:52:14+00:00", 
-        "url": "https://example.com/api/v0/dmps/10.12345/ABCDEFG?version=2022-01-28T17:52:14+00:00"
+        "url": "https://api.dmphub-dev.cdlib.org/dmps/10.12345/ABCDEFG?version=2022-01-28T17:52:14+00:00"
       },
       { 
         "timestamp": "2022-11-13T08:33:10+00:00", 
-        "url": "https://example.com/api/v0/dmps/10.12345/ABCDEFG?version=2022-11-13T08:33:10+00:00"
+        "url": "https://api.dmphub-dev.cdlib.org/dmps/10.12345/ABCDEFG?version=2022-11-13T08:33:10+00:00"
       },
       { 
         "timestamp": "2021-11-08T19:06:04+00:00", 
-        "url": "https://example.com/api/v0/dmps/10.12345/ABCDEFG?version=2021-11-08T19:06:04+00:00"
+        "url": "https://api.dmphub-dev.cdlib.org/dmps/10.12345/ABCDEFG?version=2021-11-08T19:06:04+00:00"
       }
     ]
   }
