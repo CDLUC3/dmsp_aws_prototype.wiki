@@ -119,6 +119,7 @@ If this is your first time building the system, then run the following to build 
 - `sceptre create [env]/regional/eventbridge.yaml` builds out the custom EventBus and Archive which are used by the Lambdas to send messages to other Lambdas (e.g. postDmps Lambda with send an event that triggers the EzidPublisher Lambda).
 - `sceptre create [env]/regional/cognito.yaml` builds out the Cognito UserPool and Cognito clients so that they can access the API Gateway created in the next step
 - `sceptre create [env]/regional/dynamo.yaml` builds the Dynamo Table and then kicks off the AWS SAM build and deploy for the Lambdas and API Gateway resources.
+- `sceptre create [env]/regional/rds.yaml` builds the RDS Database Instance. You should seed the database once it has been created by running: `mysql dmp -h [host] -u [username] -p [password] < [file].sql` (A common approach would be to use a recent `mysqldump`. You can also use a snapshot of an existing RDS instance if available (see the `config/[env]/regional/rds.yaml` file for instructions on using a snapshot to seed the database)
 
 Note that if a stack already exists, Sceptre will skip that stack.
 
