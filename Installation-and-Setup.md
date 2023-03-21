@@ -64,8 +64,8 @@ If you were unable to define your VPC, Subnets or HostedZone within a CloudForma
 
 ### RDS Database credentials
 The following SSM parameters should be defined prior to the creation of the RDS stack:
-- DBA Username: `aws ssm put-parameter --name /uc3/dmp/hub/dev/RdsDbaUsername --value "[username]" --type "String"`
-- DBA Password: `aws ssm put-parameter --name /uc3/dmp/hub/dev/RdsDbaPassword --value "[password]" --type "String"`
+- DBA Username: `aws ssm put-parameter --name /uc3/dmp/hub/dev/RdsDbaUsername --value "[username]" --type "SecureString"`
+- DBA Password: `aws ssm put-parameter --name /uc3/dmp/hub/dev/RdsDbaPassword --value "[password]" --type "SecureString"`
 
 ### EZID Credentials
 The following SSM parameters should be defined for integration with EZID for registering DOIs:
