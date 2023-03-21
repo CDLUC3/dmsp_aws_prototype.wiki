@@ -62,6 +62,11 @@ If you were unable to define your VPC, Subnets or HostedZone within a CloudForma
 - Private Subnet Id (repeat as many times as necessary): `aws ssm put-parameter --name /uc3/dmp/hub/[env]/PrivateSubnet[A]Id --value "[the Subnet ID]" --type "String"`
 - Public Subnet Id (repeat as many times as necessary): `aws ssm put-parameter --name /uc3/dmp/hub/[env]/PublicSubnet[A]Id --value "[the Subnet ID]" --type "String"`
 
+### RDS Database credentials
+The following SSM parameters should be defined prior to the creation of the RDS stack:
+- DBA Username: `aws ssm put-parameter --name /dmp/hub/dev/RdsDbaUsername --value "[username]" --type "String"`
+- DBA Password: `aws ssm put-parameter --name /dmp/hub/dev/RdsDbaPassword --value "[password]" --type "String"`
+
 ### EZID Credentials
 The following SSM parameters should be defined for integration with EZID for registering DOIs:
 - EZID api url (e.g. `https://ezid-stg.cdlib.org/`): `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidApiUrl --value "[url]" --type "String"`
