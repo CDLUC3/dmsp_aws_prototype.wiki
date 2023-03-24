@@ -62,10 +62,15 @@ If you were unable to define your VPC, Subnets or HostedZone within a CloudForma
 - Private Subnet Id (repeat as many times as necessary): `aws ssm put-parameter --name /uc3/dmp/hub/[env]/PrivateSubnet[A]Id --value "[the Subnet ID]" --type "String"`
 - Public Subnet Id (repeat as many times as necessary): `aws ssm put-parameter --name /uc3/dmp/hub/[env]/PublicSubnet[A]Id --value "[the Subnet ID]" --type "String"`
 
-### RDS Database credentials
-The following SSM parameters should be defined prior to the creation of the RDS stack:
-- DBA Username: `aws ssm put-parameter --name /uc3/dmp/hub/dev/RdsDbaUsername --value "[username]" --type "SecureString"`
-- DBA Password: `aws ssm put-parameter --name /uc3/dmp/hub/dev/RdsDbaPassword --value "[password]" --type "SecureString"`
+### DMPTool RDS Database credentials
+The following SSM parameters should be defined prior to the creation of the Pipeline stack:
+- DBA Username: `aws ssm put-parameter --name /uc3/dmp/tool/dev/RdsDbaUsername --value "[username]" --type "SecureString"`
+- DBA Password: `aws ssm put-parameter --name /uc3/dmp/tool/dev/RdsDbaPassword --value "[password]" --type "SecureString"`
+
+### DMPTool Rails credentials
+The following SSM parameters should be defined prior to the creation of the Pipeline stack:
+- Rails master.key: `was ssm put-parameter --name /uc3/dmp/tool/dev/RailsMasterKey --value "[master_key]" --type "SecureString"`
+- Rails credentials.yaml.enc: `was ssm put-parameter --name /uc3/dmp/tool/dev/RailsCredentials --value "[credentials_enc]" --type "SecureString"`
 
 ### EZID Credentials
 The following SSM parameters should be defined for integration with EZID for registering DOIs:
