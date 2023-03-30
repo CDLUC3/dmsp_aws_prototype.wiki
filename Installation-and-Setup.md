@@ -97,6 +97,10 @@ You can use `aws ssm get-parameters-by-path --path '/uc3/dmp/hub/[env]/'` to see
 
 Any new parameters should maintain the `/uc3/dmp/hub/[env]/` prefix!
 
+## Accessing the RDS instance to seed the database
+
+We highly recommend spinning up a Cloud9 instance if you need to establish temporary access to the RDS instance. Once your Cloud9 instance has been created, find its EC2 Security Group Id in the AWS console and then edit the RDS DBSecurityGroup in the console and add an inbound rule that allows the Cloud9 Security Group access via port 3306. Once that rule is in place you should be able to connect to the RDS instance via `mysql dmp -h [your RDS instance] -u [your RDS user] -p [your RDS password]`
+
 ## Modifying the Sceptre config
 
 Sceptre uses configuration YAML files that work in conjunction with the CloudFormation templates. They allow us to pull in variables from various locations (e.g. SSM, other CloudFormation stacks, etc.) and inject them into the CloudFormation templates as parameters.
