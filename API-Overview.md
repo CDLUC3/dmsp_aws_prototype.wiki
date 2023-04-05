@@ -7,11 +7,15 @@
 - [Error Code](#error-codes)
 - [Pagination](#pagination)
 - [Available Endpoints](#available-endpoints)
-  - UI Support
-    - [Search Funders](#get-api.dmphub-dev.cdlib.org/funders?search=name)
-    - [Get Current User](#get-api.dmphub-dev.cdlib.org/me)
-  - Data Management Plans (DMPS)
-    - [Get DMP](#get--api.dmphub-dev.cdlib.org/dmps/{dmp_id})
+  - [UI Support](#ui-support)
+    - Search Funders - `GET /funders?search=term`
+    - Get Current User - `GET /me`
+  - [Data Management Plans](#data-management-plans)
+    - Validate a DMP (JSON) - `POST /dmps/validate`
+    - Get a DMP - `GET /dmps/{dmp_id}`
+    - Create a DMP - `POST /dmps`
+    - Update a DMP - `PUT /dmps/{dmp_id}`
+    - Tombstone a DMP - `DELETE /dmps/{dmp_id}`
 - [Future Endpoints](#forthcoming-endpoints)
 - [Example of DMP JSON Metadata](#examples-of-dmp-json-metadata)
 - [Explanation of DMP JSON Contents](#explanation-of-dmp-json-contents)
@@ -156,7 +160,7 @@ Example of the `items` array for a successful response:
 ]
 ```
 
-## Data Management Plans (DMPS)
+## Data Management Plans
 
 The following endpoints supply CRUD operations for DMP ID records.
 
