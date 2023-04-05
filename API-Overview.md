@@ -83,71 +83,11 @@ For endpoints that allow it, you can specify the total number of items `per_page
 
 ## Available endpoints
 
-### GET api.dmphub-dev.cdlib.org/dmps/{dmp_id}
+### UI Support
 
-Returns the specified DMP ID metadata.
+The following endpoints are meant to support UI pages for the DMPHub/DMPTool. They provide read only information for typeahead and select fields.
 
-- Required Scope: N/A - this endpoint is publicly accessible
-- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`)
-- Query Param(s): `version` is the version's date-time stamp (e.g. `2023-02-01T13:09:03+00:00`). 
-- Successful Response Code: 200
-
-A successful response will include the full DMP ID metadata. Note that if no `version` is specified the latest version will be returned.
-
-See [the DMP ID examples](#full-dmp-metadata) below for an example response.
-
-### POST api.dmphub-dev.cdlib.org/dmps
-
-Registers a new DMP ID.
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.write`
-- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
-- Successful Response Code: 201
-
-A successful response will include the full DMP ID metadata. The `dmp_id` entry will contain the newly registered DMP ID.
-
-See [the DMP ID examples](#full-dmp-metadata) below for an example response.
-
-### POST api.dmphub-dev.cdlib.org/dmps/validate
-
-Validates the DMP ID metadata.
-
-- Required Scope: N/A - this endpoint is publicly accessible
-- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
-- Successful Response Code: 200
-
-A successful response will include 'The JSON is valid' in the `items` array. An error will include detailed information about what was wrong with the JSON in the `errors` array
-
-### PUT api.dmphub-dev.cdlib.org/dmps/{dmp_id}
-
-Update the specified DMP ID metadata
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.write`
-- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`) 
-- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
-- Successful Response Code: 200
-
-A successful response will include the full DMP ID metadata. The `dmphub_versions` array will contain the links to all prior versions.
-
-See [the DMP ID examples](#full-dmp-metadata) below for an example response.
-
-### DELETE api.dmphub-dev.cdlib.org/dmps/{dmp_id}
-
-Tombstone the specified DMP ID
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.delete`
-- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`) 
-- Successful Response Code: 200
-
-A successful response will include the full DMP ID metadata. 
-
-See [the DMP ID examples](#full-dmp-metadata) below for an example response.
-
-[<- Top](#table-of-contents)
-
-## Forthcoming endpoints
-
-### GET api.dmphub-dev.cdlib.org/funders?search=name
+#### GET api.dmphub-dev.cdlib.org/funders?search=name
 
 Allows you to search the list of available funder organizations. 
 
@@ -179,6 +119,101 @@ Example of the `items` array for a successful response:
 ```
 
 Note the first example contains `funder_api` fields. The presence of these fields indicates that you can query the funder to help find a research project proposal. This can aid in the automated population of DMP metadata.
+
+#### GET api.dmphub-dev.cdlib.org/me
+
+Fetch the currently signed in user's info to assist with the pre-population of form fields.
+
+This endpoint only ever returns the currently signed in user’s information. 
+**NOTE: It currently only returns the ‘canned’ data in the example.**
+
+Example of the `items` array for a successful response:
+[
+  {
+    "name": "Doe, Jane",
+    "mbox": "[jane.doe@example.com](mailto:jane.doe@example.com)",
+    "user_id": {
+      "identifier": "https://orcid.org/0000-0000-0000-000X",
+      "type": "orcid"
+    },
+    "affiliation": {
+      "name": "California Digital Library (cdlib.org)",
+      "affiliation_id": {
+        "identifier": "https://ror.org/03yrm5c26",
+        "type": "ror"
+      }
+    } 
+  }
+]
+```
+
+### Data Management Plans (DMPS)
+
+The following endpoints supply CRUD operations for DMP ID records.
+
+#### GET api.dmphub-dev.cdlib.org/dmps/{dmp_id}
+
+Returns the specified DMP ID metadata.
+
+- Required Scope: N/A - this endpoint is publicly accessible
+- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`)
+- Query Param(s): `version` is the version's date-time stamp (e.g. `2023-02-01T13:09:03+00:00`). 
+- Successful Response Code: 200
+
+A successful response will include the full DMP ID metadata. Note that if no `version` is specified the latest version will be returned.
+
+See [the DMP ID examples](#full-dmp-metadata) below for an example response.
+
+#### POST api.dmphub-dev.cdlib.org/dmps
+
+Registers a new DMP ID.
+
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.write`
+- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
+- Successful Response Code: 201
+
+A successful response will include the full DMP ID metadata. The `dmp_id` entry will contain the newly registered DMP ID.
+
+See [the DMP ID examples](#full-dmp-metadata) below for an example response.
+
+#### POST api.dmphub-dev.cdlib.org/dmps/validate
+
+Validates the DMP ID metadata.
+
+- Required Scope: N/A - this endpoint is publicly accessible
+- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
+- Successful Response Code: 200
+
+A successful response will include 'The JSON is valid' in the `items` array. An error will include detailed information about what was wrong with the JSON in the `errors` array
+
+#### PUT api.dmphub-dev.cdlib.org/dmps/{dmp_id}
+
+Update the specified DMP ID metadata
+
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.write`
+- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`) 
+- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
+- Successful Response Code: 200
+
+A successful response will include the full DMP ID metadata. The `dmphub_versions` array will contain the links to all prior versions.
+
+See [the DMP ID examples](#full-dmp-metadata) below for an example response.
+
+#### DELETE api.dmphub-dev.cdlib.org/dmps/{dmp_id}
+
+Tombstone the specified DMP ID
+
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.delete`
+- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`) 
+- Successful Response Code: 200
+
+A successful response will include the full DMP ID metadata. 
+
+See [the DMP ID examples](#full-dmp-metadata) below for an example response.
+
+[<- Top](#table-of-contents)
+
+## Forthcoming endpoints
 
 ### GET api.dmphub-dev.cdlib.org/orgs?search=name
 
