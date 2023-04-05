@@ -127,7 +127,11 @@ Fetch the currently signed in user's info to assist with the pre-population of f
 This endpoint only ever returns the currently signed in user’s information. 
 **NOTE: It currently only returns the ‘canned’ data in the example.**
 
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
+- Successful Response Code: 200
+
 Example of the `items` array for a successful response:
+```
 [
   {
     "name": "Doe, Jane",
