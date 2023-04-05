@@ -171,7 +171,7 @@ Example of the `items` array for a successful response:
   {
     "name": "National Science Foundation (nsf.gov)",
     "funder_id": {
-"identifier": "[https://api.crossref.org/funders/10000001](https://api.crossref.org/funders/100000001)",
+"identifier": "https://api.crossref.org/funders/10000001",
 "type": "fundref"
     }
   }
