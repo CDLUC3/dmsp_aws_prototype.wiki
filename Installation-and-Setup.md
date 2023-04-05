@@ -145,3 +145,5 @@ If you want to delete the entire ecosystem, then run `sceptre delete [env]/s3.ya
 If you need to delete a stack individually just specify that template. For example: `sceptre delete [env]/alb.yaml`
 
 Note that certain resources will NOT get deleted if they contain content. For example any S3 buckets, ECR repositories and DynamoDB tables. We recommend retaining these in AWS or offload their content (or create a snapshot in the case of Dynamo) before deleting.
+
+EC2 Security Groups are also notoriously difficult to delete in an automated way. You will likely need to manually disconnect the Lambda, CodeBuild and RDS security groups from their associated resources before they can be deleted by CloudFormation
