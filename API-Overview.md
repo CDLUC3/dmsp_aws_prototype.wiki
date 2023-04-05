@@ -7,6 +7,11 @@
 - [Error Code](#error-codes)
 - [Pagination](#pagination)
 - [Available Endpoints](#available-endpoints)
+  - UI Support
+    - [Search Funders](#get-api.dmphub-dev.cdlib.org/funders?search=name)
+    - [Get Current User](#get-api.dmphub-dev.cdlib.org/me)
+  - Data Management Plans (DMPS)
+    - [Get DMP](#get--api.dmphub-dev.cdlib.org/dmps/{dmp_id})
 - [Future Endpoints](#forthcoming-endpoints)
 - [Example of DMP JSON Metadata](#examples-of-dmp-json-metadata)
 - [Explanation of DMP JSON Contents](#explanation-of-dmp-json-contents)
