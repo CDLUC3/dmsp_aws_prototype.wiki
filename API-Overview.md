@@ -1,6 +1,6 @@
 [<- Home](home)
 
-## Table of Contents
+# Table of Contents
 - [Authorization](#authorization)
 - [Standard Headers](#standard-headers)
 - [Response Structures](#response-structures)
@@ -13,7 +13,7 @@
 
 You can visit our [OpenAPI specification](https://dmphub-dev.cdlib.org/api-docs#/) page to explore the API functionality.
 
-## Authorization
+# Authorization
 
 The API supports the OAuth2 `client_credentials` grant flow. You need to call the `oauth2/token` endpoint. Like this:
 ```
@@ -37,11 +37,11 @@ Once you have a valid access_token, you will need to supply it in the Authorizat
 
 [<- Top](#table-of-contents)
 
-## Standard Headers
+# Standard Headers
 
 Aside from the `Authorization` header required by any endpoint that requires a Scope, you should also include and 'Accept' header and a 'Content-Type' header. The values for both are always `application/json` unless otherwise noted.
 
-## Response structures
+# Response structures
 
 All API responses are structured in a standard format:
 ```
@@ -63,10 +63,10 @@ The examples below would all be included in the 'items' array of the response. W
 
 [<- Top](#table-of-contents)
 
-## Error Codes
+# Error Codes
 
 
-## Pagination
+# Pagination
 
 The standard response includes information to help you traverse the possible results from the endpoint. 
 - `total_items` provides you with the number of potential records available from the endpoint.
@@ -81,13 +81,13 @@ For endpoints that allow it, you can specify the total number of items `per_page
 
 [<- Top](#table-of-contents)
 
-## Available endpoints
+# Available endpoints
 
-### UI Support
+## UI Support
 
 The following endpoints are meant to support UI pages for the DMPHub/DMPTool. They provide read only information for typeahead and select fields.
 
-#### GET api.dmphub-dev.cdlib.org/funders?search=name
+### GET api.dmphub-dev.cdlib.org/funders?search=name
 
 Allows you to search the list of available funder organizations. 
 
@@ -120,7 +120,7 @@ Example of the `items` array for a successful response:
 
 Note the first example contains `funder_api` fields. The presence of these fields indicates that you can query the funder to help find a research project proposal. This can aid in the automated population of DMP metadata.
 
-#### GET api.dmphub-dev.cdlib.org/me
+### GET api.dmphub-dev.cdlib.org/me
 
 Fetch the currently signed in user's info to assist with the pre-population of form fields.
 
@@ -151,11 +151,11 @@ Example of the `items` array for a successful response:
 ]
 ```
 
-### Data Management Plans (DMPS)
+## Data Management Plans (DMPS)
 
 The following endpoints supply CRUD operations for DMP ID records.
 
-#### GET api.dmphub-dev.cdlib.org/dmps/{dmp_id}
+### GET api.dmphub-dev.cdlib.org/dmps/{dmp_id}
 
 Returns the specified DMP ID metadata.
 
@@ -168,7 +168,7 @@ A successful response will include the full DMP ID metadata. Note that if no `ve
 
 See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
-#### POST api.dmphub-dev.cdlib.org/dmps
+### POST api.dmphub-dev.cdlib.org/dmps
 
 Registers a new DMP ID.
 
@@ -180,7 +180,7 @@ A successful response will include the full DMP ID metadata. The `dmp_id` entry 
 
 See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
-#### POST api.dmphub-dev.cdlib.org/dmps/validate
+### POST api.dmphub-dev.cdlib.org/dmps/validate
 
 Validates the DMP ID metadata.
 
@@ -190,7 +190,7 @@ Validates the DMP ID metadata.
 
 A successful response will include 'The JSON is valid' in the `items` array. An error will include detailed information about what was wrong with the JSON in the `errors` array
 
-#### PUT api.dmphub-dev.cdlib.org/dmps/{dmp_id}
+### PUT api.dmphub-dev.cdlib.org/dmps/{dmp_id}
 
 Update the specified DMP ID metadata
 
@@ -203,7 +203,7 @@ A successful response will include the full DMP ID metadata. The `dmphub_version
 
 See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
-#### DELETE api.dmphub-dev.cdlib.org/dmps/{dmp_id}
+### DELETE api.dmphub-dev.cdlib.org/dmps/{dmp_id}
 
 Tombstone the specified DMP ID
 
@@ -217,9 +217,9 @@ See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
 [<- Top](#table-of-contents)
 
-## Forthcoming endpoints
+# Forthcoming endpoints
 
-### GET api.dmphub-dev.cdlib.org/orgs?search=name
+## GET api.dmphub-dev.cdlib.org/orgs?search=name
 
 Allows you to search the list of available organizations and institutions. 
 
@@ -240,7 +240,7 @@ Example of the `items` array for a successful response:
 ]
 ```
 
-### GET api.dmphub-dev.cdlib.org/repositories?search=blah
+## GET api.dmphub-dev.cdlib.org/repositories?search=blah
 
 Allows you to search the list of available research output repositories. 
 
@@ -263,7 +263,7 @@ Example of the `items` array for a successful response:
 ]
 ```
 
-### GET api.dmphub-dev.cdlib.org/contributor_roles
+## GET api.dmphub-dev.cdlib.org/contributor_roles
 
 Allows you to search the list of available contributor roles. 
 
@@ -287,7 +287,7 @@ Example of the `items` array for a successful response:
 
 Note the default role will contain a ‘default’ entry and each entry contains a ‘label’ to display to the user.
 
-### GET api.dmphub-dev.cdlib.org/funders/{funder_id}/api?search=blah
+## GET api.dmphub-dev.cdlib.org/funders/{funder_id}/api?search=blah
 
 - Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
 - Path Param(s): `funder_id` should match the Crossref funder id returned by a result from `api.dmphub-dev.cdlib.org/funders`
@@ -346,7 +346,7 @@ Example of the `items` array for a successful response:
 
 Note that the items returned by this endpoint are meant to facilitate the pre-population of a DMP metadata record.
 
-### GET /dmps/{dmp_id}/narrative
+## GET /dmps/{dmp_id}/narrative
 
 Retrieves the DMP narrative document for download. 
 
@@ -359,7 +359,7 @@ Note that this endpoint will return an HTTP 403 if the document does not exist.
 
 You can tell if a DMP ID has a narrative document by the presence of the `dmproadmap_related_identifiers` array with an entry for `"descriptor": "is_metadata_for"` and `"work_type": "output_management_plan"`. That entry will contain the URL for this endpoint.
 
-### PUT api.dmphub-dev.cdlib.org/dmps/{dmp_id}/narrative
+## PUT api.dmphub-dev.cdlib.org/dmps/{dmp_id}/narrative
 
 Uploads a DMP narrative document (preferably as PDF). 
 
@@ -384,7 +384,7 @@ A successful response will contain the [full DMP metadata](#full_dmp_metadata) w
 
 [<- Top](#table-of-contents)
 
-## Examples of DMP JSON metadata
+# Examples of DMP JSON metadata
 
 The DMP JSON format this system uses is based on the [RDA Common Metadata Standard](https://github.com/RDA-DMP-Common/RDA-DMP-Common-Standard) to describe DMP metadata.
 
@@ -636,7 +636,7 @@ The following is an example of a complete DMP ID metadata record:
 
 [<- Top](#table-of-contents)
 
-## Explanation of DMP JSON contents:
+# Explanation of DMP JSON contents:
 
 The following describes each of the DMP JSON attributes including links to the RDA Common Standard definition when the values of the attribute are limited to a specific set of values. It includes a description of items along with their data type and whether or not they are **required** or **immutable**. In this case, **immutable** means that the DMPHub manages this information internally and should not be editable within the UI.
 
