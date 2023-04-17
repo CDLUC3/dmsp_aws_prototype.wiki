@@ -129,6 +129,74 @@ Example of the `items` array for a successful response:
 
 Note the first example contains `funder_api` fields. The presence of these fields indicates that you can query the funder to help find a research project proposal. This can aid in the automated population of DMP metadata.
 
+## GET api.dmphub-dev.cdlib.org/orgs?search=name
+
+Allows you to search the list of available organizations and institutions. 
+
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
+- Query Param(s): `search` expects the name, acronym, or domain of the funder (e.g. 'California Digital Library', 'CDL' or 'cdlib.org')
+- Successful Response Code: 200
+
+Example of the `items` array for a successful response:
+```
+[
+  {
+    "name": "California Digital Library (cdlib.org)",
+    "affiliation_id": {
+"identifier": "https://ror.org/03yrm5c26",
+"type": "ror"
+    }
+  }
+]
+```
+
+## GET api.dmphub-dev.cdlib.org/repositories?search=blah
+
+Allows you to search the list of available research output repositories. 
+
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
+- Query Param(s): `search` expects the name or domain of the repository (e.g. 'Dryad' or 'data dryad.org')
+- Successful Response Code: 200
+
+Example of the `items` array for a successful response:
+```
+[
+  {
+    "title": "Dryad",
+    "description": "Dryad is an international repository of data …",
+    "url": "https://datadryad.org",
+    "dmproadmap_host_id": {
+      "identifier": "https://www.re3data.org/repository/r3d100000044",
+      "type": "url"
+    }
+  }
+]
+```
+
+## GET api.dmphub-dev.cdlib.org/contributor_roles
+
+Allows you to search the list of available contributor roles. 
+
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
+- Successful Response Code: 200
+
+Example of the `items` array for a successful response:
+```
+[
+  { 
+    "label": "Data Manager",
+    "value": "https://credit.niso.org/contributor-roles/data_curation"
+  },
+  { 
+    "default": "true",
+    "label": "Principal Investigator",
+    "value": "https://credit.niso.org/contributor-roles/investigation"
+  }
+]
+```
+
+Note the default role will contain a ‘default’ entry and each entry contains a ‘label’ to display to the user.
+
 ### GET api.dmphub-dev.cdlib.org/me
 
 Fetch the currently signed in user's info to assist with the pre-population of form fields.
@@ -227,74 +295,6 @@ See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 [<- Top](#table-of-contents)
 
 # Forthcoming endpoints
-
-## GET api.dmphub-dev.cdlib.org/orgs?search=name
-
-Allows you to search the list of available organizations and institutions. 
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
-- Query Param(s): `search` expects the name, acronym, or domain of the funder (e.g. 'California Digital Library', 'CDL' or 'cdlib.org')
-- Successful Response Code: 200
-
-Example of the `items` array for a successful response:
-```
-[
-  {
-    "name": "California Digital Library (cdlib.org)",
-    "affiliation_id": {
-"identifier": "https://ror.org/03yrm5c26",
-"type": "ror"
-    }
-  }
-]
-```
-
-## GET api.dmphub-dev.cdlib.org/repositories?search=blah
-
-Allows you to search the list of available research output repositories. 
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
-- Query Param(s): `search` expects the name or domain of the repository (e.g. 'Dryad' or 'data dryad.org')
-- Successful Response Code: 200
-
-Example of the `items` array for a successful response:
-```
-[
-  {
-    "title": "Dryad",
-    "description": "Dryad is an international repository of data …",
-    "url": "https://datadryad.org",
-    "dmproadmap_host_id": {
-      "identifier": "https://www.re3data.org/repository/r3d100000044",
-      "type": "url"
-    }
-  }
-]
-```
-
-## GET api.dmphub-dev.cdlib.org/contributor_roles
-
-Allows you to search the list of available contributor roles. 
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
-- Successful Response Code: 200
-
-Example of the `items` array for a successful response:
-```
-[
-  { 
-    "label": "Data Manager",
-    "value": "https://credit.niso.org/contributor-roles/data_curation"
-  },
-  { 
-    "default": "true",
-    "label": "Principal Investigator",
-    "value": "https://credit.niso.org/contributor-roles/investigation"
-  }
-]
-```
-
-Note the default role will contain a ‘default’ entry and each entry contains a ‘label’ to display to the user.
 
 ## GET api.dmphub-dev.cdlib.org/funders/{funder_id}/api?search=blah
 
