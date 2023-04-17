@@ -9,6 +9,9 @@
 - [Available Endpoints](#available-endpoints)
   - [UI Support](#ui-support)
     - Search Funders - `GET /funders?search=term`
+    - Search Affiliations - `GET /orgs?search=term`
+    - Search Repositories - `GET /repositories?search=term`
+    - Get Contributor Roles - `GET /contributor_roles`
     - Get Current User - `GET /me`
   - [Data Management Plans](#data-management-plans)
     - Validate a DMP (JSON) - `POST /dmps/validate`
