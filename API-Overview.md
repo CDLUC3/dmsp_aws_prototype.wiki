@@ -112,6 +112,7 @@ Example of the `items` array for a successful response:
 [
   {
     "name": "National Institutes of Health (nih.gov)",
+    "weight": 3,
     "funder_id": {
 "identifier": "https://api.crossref.org/funders/100000002",
 "type": "fundref"
@@ -145,6 +146,7 @@ Example of the `items` array for a successful response:
 [
   {
     "name": "California Digital Library (cdlib.org)",
+    "weight": 2,
     "affiliation_id": {
 "identifier": "https://ror.org/03yrm5c26",
 "type": "ror"
@@ -168,6 +170,7 @@ Example of the `items` array for a successful response:
     "title": "Dryad",
     "description": "Dryad is an international repository of data …",
     "url": "https://datadryad.org",
+    "weight": 1,
     "dmproadmap_host_id": {
       "identifier": "https://www.re3data.org/repository/r3d100000044",
       "type": "url"
