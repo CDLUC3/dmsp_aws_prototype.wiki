@@ -333,7 +333,39 @@ Example of the `items` array for a successful response:
         "type": "other"
       }
     },
+    "contact": {
+      "name": "Smith, John",
+      "mbox": "jsmith@example.com",
+      "contact_id": {
+        "identifier": "https://orcid.org/0000-0000-0000-000Y",
+        "type": "orcid"
+      },
+      "dmproadmap_affiliation": {
+        "name": "California Digital Library (cdlib.org)",
+        "affiliation_id": {
+          "identifier": "https://ror.org/03yrm5c26",
+          "type": "ror"
+        }
+      }
+    },
     "contributor": [
+      {
+        "name": "Smith, John",
+        "contributor_id": {
+          "identifier": "https://orcid.org/0000-0000-0000-000Y",
+          "type": "orcid"
+        },
+        "roles": [
+          "http://credit.niso.org/contributor-roles/data_curation"
+        ], 
+        "dmproadmap_affiliation": {
+          "name": "California Digital Library (cdlib.org)",
+          "affiliation_id": {
+            "identifier": "https://ror.org/03yrm5c26",
+            "type": "ror"
+          }
+        }
+      },
       {
         "name": "Doe, Jane",
         "contributor_id": {
