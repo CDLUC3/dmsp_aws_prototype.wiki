@@ -117,9 +117,14 @@ Example of the `items` array for a successful response:
 "identifier": "https://api.crossref.org/funders/100000002",
 "type": "fundref"
     },
-    "funder_api": "api.dmphub-dev.cdlib.org/funders/100000002/api",
-    "funder_api_label": "Project lookup",
-    "funder_api_guidance": "Please enter your research project title"
+    "funder_api": "api.dmphub-dev.cdlib.org/awards/nsf",
+    "funder_api_query_fields": [
+      { "label": "Award id", "query_string_key": "project" },
+      { "label": "PI names", "query_string_key": "pi_names" },
+      { "label": "Title keywords", "query_string_key": "title" },
+      { "label": "Award year", "query_string_key": "years" }
+    ],
+    "funder_api_guidance": "Please enter an award id or a combination of title keywords, PI names and the award year."
   },
   {
     "name": "National Science Foundation (nsf.gov)",
