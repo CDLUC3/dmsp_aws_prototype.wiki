@@ -208,6 +208,106 @@ Example of the `items` array for a successful response:
 
 Note the default role will contain a ‘default’ entry and each entry contains a ‘label’ to display to the user.
 
+## GET api.dmphub-dev.cdlib.org/awards/crossref/{funder_id}
+
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
+- Path Param(s): `funder_id` should match the Crossref funder id returned by a result from `api.dmphub-dev.cdlib.org/funders`
+- Query Param(s): Either a project/award id OR a combination of title keywords, PI names and award year must be specified. 
+  - `project` a project id or award id that is relevant to the funder (e.g. `project=1R0134BC1531`)
+  - `keyword` param should contain keywords that can be used to help search the project title and description (e.g. `keyword=particle+physics`) 
+  - `pi_names` the names of the principal investigators (PIs) (e.g. `pi_names=Jane+Doe,Smith,John+A.+Jones`)
+  - `years` the year that the award was granted (e.g. `years=2022,2023`)
+- Successful Response Code: 200
+
+The ‘funder_id’ in the path should match the Crossref funder id value for the funder record For example: `10.12345/10000002`. 
+
+Note that this endpoint is intended to be used in conjunction with the `GET api.dmphub-dev.cdlib.org/funders?search=name` endpoint which will return the call for this endpoint. The `api_query_fields` returned by that endpoint will contain the exact list of available query string parameters along with labels to display in the UI when collecting user input for the parameters. See it's documentation for more details. 
+
+Example of the `items` array for a successful response:
+```
+[
+  {
+    "funding": {
+      "title": "Example Research Project",
+      "description": "Lorem ipsum ...",
+      "dmproadmap_opportunity_number": "ABC123",
+      "dmproadmap_project_number": "zyx987",
+      "start": "2023-09-13",
+      "end": "2026-01-01",
+      "grant_id": {
+        "identifier": "u3h93h35t435t",
+        "type": "other"
+      }
+    },
+    "contact": {
+      "name": "Smith, John",
+      "mbox": "jsmith@example.com",
+      "contact_id": {
+        "identifier": "https://orcid.org/0000-0000-0000-000Y",
+        "type": "orcid"
+      },
+      "dmproadmap_affiliation": {
+        "name": "California Digital Library (cdlib.org)",
+        "affiliation_id": {
+          "identifier": "https://ror.org/03yrm5c26",
+          "type": "ror"
+        }
+      }
+    },
+    "contributor": [
+      {
+        "name": "Smith, John",
+        "contributor_id": {
+          "identifier": "https://orcid.org/0000-0000-0000-000Y",
+          "type": "orcid"
+        },
+        "roles": [
+          "http://credit.niso.org/contributor-roles/data_curation"
+        ], 
+        "dmproadmap_affiliation": {
+          "name": "California Digital Library (cdlib.org)",
+          "affiliation_id": {
+            "identifier": "https://ror.org/03yrm5c26",
+            "type": "ror"
+          }
+        }
+      },
+      {
+        "name": "Doe, Jane",
+        "contributor_id": {
+          "identifier": "https://orcid.org/0000-0000-0000-000X",
+          "type": "orcid"
+        },
+        "roles": [
+          "http://credit.niso.org/contributor-roles/investigation"
+        ], 
+        "dmproadmap_affiliation": {
+          "name": "California Digital Library (cdlib.org)",
+          "affiliation_id": {
+            "identifier": "https://ror.org/03yrm5c26",
+            "type": "ror"
+          }
+        }
+      }
+    ]
+  }
+]
+```
+
+Note that the items returned by this endpoint are meant to facilitate the pre-population of a DMP metadata record.
+
+## GET api.dmphub-dev.cdlib.org/awards/nih
+
+Same as `awards/crossref/{funder_id}` above. This endpoint requires the scope, accepts the same query parameters and returns results in the same format. It does not require a `funder_id` as part of the path.
+
+Note that this endpoint is intended to be used in conjunction with the `GET api.dmphub-dev.cdlib.org/funders?search=name` endpoint which will return the call for this endpoint. See it's documentation for more details.
+
+## GET api.dmphub-dev.cdlib.org/awards/nsf
+
+Same as `awards/crossref/{funder_id}` above. This endpoint requires the scope, accepts the same query parameters and returns results in the same format. It does not require a `funder_id` as part of the path.
+
+Note that this endpoint is intended to be used in conjunction with the `GET api.dmphub-dev.cdlib.org/funders?search=name` endpoint which will return the call for this endpoint. See it's documentation for more details.
+
 ### GET api.dmphub-dev.cdlib.org/me
 
 Fetch the currently signed in user's info to assist with the pre-population of form fields.
@@ -306,97 +406,6 @@ See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 [<- Top](#table-of-contents)
 
 # Forthcoming endpoints
-
-## GET api.dmphub-dev.cdlib.org/funders/{funder_id}/api?search=blah
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
-- Path Param(s): `funder_id` should match the Crossref funder id returned by a result from `api.dmphub-dev.cdlib.org/funders`
-- Query Param(s): The `search` param should contain the value that the API is looking for. This is typically the title of the research project or the award number, but check the response from `api.dmphub-dev.cdlib.org/funders` for guidance.
-- Successful Response Code: 200
-
-The ‘funder_id’ in the path should match the Crossref funder id value for the funder record For example: `10000002`. 
-
-Note that this endpoint is intended to be used in conjunction with the `GET api.dmphub-dev.cdlib.org/funders?search=name` endpoint which will return the call for this endpoint. See it's documentation for more details. 
-
-If the designated 'funder_id' does not support an API, then this call will return an HTTP 501 'Not Implemented'.
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.write`
-- Path Param(s): `funder_id` should match the Crossref funder id returned by a result from `api.dmphub-dev.cdlib.org/funders`
-- Query Param(s): The `search` param should contain the value that the API is looking for. This is typically the title of the research project or the award number, but check the response from `api.dmphub-dev.cdlib.org/funders` for guidance.
-- Successful Response Code: 200
-
-Example of the `items` array for a successful response:
-```
-[
-  {
-    "funding": {
-      "title": "Example Research Project",
-      "description": "Lorem ipsum ...",
-      "dmproadmap_opportunity_number": "ABC123",
-      "dmproadmap_project_number": "zyx987",
-      "start": "2023-09-13",
-      "end": "2026-01-01",
-      "grant_id": {
-        "identifier": "u3h93h35t435t",
-        "type": "other"
-      }
-    },
-    "contact": {
-      "name": "Smith, John",
-      "mbox": "jsmith@example.com",
-      "contact_id": {
-        "identifier": "https://orcid.org/0000-0000-0000-000Y",
-        "type": "orcid"
-      },
-      "dmproadmap_affiliation": {
-        "name": "California Digital Library (cdlib.org)",
-        "affiliation_id": {
-          "identifier": "https://ror.org/03yrm5c26",
-          "type": "ror"
-        }
-      }
-    },
-    "contributor": [
-      {
-        "name": "Smith, John",
-        "contributor_id": {
-          "identifier": "https://orcid.org/0000-0000-0000-000Y",
-          "type": "orcid"
-        },
-        "roles": [
-          "http://credit.niso.org/contributor-roles/data_curation"
-        ], 
-        "dmproadmap_affiliation": {
-          "name": "California Digital Library (cdlib.org)",
-          "affiliation_id": {
-            "identifier": "https://ror.org/03yrm5c26",
-            "type": "ror"
-          }
-        }
-      },
-      {
-        "name": "Doe, Jane",
-        "contributor_id": {
-          "identifier": "https://orcid.org/0000-0000-0000-000X",
-          "type": "orcid"
-        },
-        "roles": [
-          "http://credit.niso.org/contributor-roles/investigation"
-        ], 
-        "dmproadmap_affiliation": {
-          "name": "California Digital Library (cdlib.org)",
-          "affiliation_id": {
-            "identifier": "https://ror.org/03yrm5c26",
-            "type": "ror"
-          }
-        }
-      }
-    ]
-  }
-]
-```
-
-Note that the items returned by this endpoint are meant to facilitate the pre-population of a DMP metadata record.
 
 ## GET /dmps/{dmp_id}/narrative
 
