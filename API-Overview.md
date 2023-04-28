@@ -12,6 +12,7 @@
     - Search Affiliations - `GET /orgs?search=term`
     - Search Repositories - `GET /repositories?search=term`
     - Get Contributor Roles - `GET /contributor_roles`
+    - Get Awards - `GET /awards/crossref/{funder_id}`, `/awards/nih`, and `/awards/nsf`
     - Get Current User - `GET /me`
   - [Data Management Plans](#data-management-plans)
     - Validate a DMP (JSON) - `POST /dmps/validate`
