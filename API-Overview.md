@@ -324,7 +324,7 @@ Example of the `items` array for a successful response:
 [
   {
     "name": "Doe, Jane",
-    "mbox": "[jane.doe@example.com](mailto:jane.doe@example.com)",
+    "mbox": "jane.doe@example.com",
     "user_id": {
       "identifier": "https://orcid.org/0000-0000-0000-000X",
       "type": "orcid"
