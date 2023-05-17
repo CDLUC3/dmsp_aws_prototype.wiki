@@ -223,7 +223,8 @@ The following JSON object represents a DMP item in the Dynamo table.
           "name": "National Funding Institute",
           "grant_id": {
             "type": "other",
-            "identifier": "34562356
+            "identifier": "34562356"
+          }
         }
       ],
       "start": "2015-05-12T00:00:00Z",
