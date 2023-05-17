@@ -309,6 +309,40 @@ Same as `awards/crossref/{funder_id}` above. This endpoint requires the scope, a
 
 Note that this endpoint is intended to be used in conjunction with the `GET api.dmphub-dev.cdlib.org/funders?search=name` endpoint which will return the call for this endpoint. See it's documentation for more details.
 
+## GET /dmps/narrative/{narrative_id+}
+
+Retrieves the DMP narrative document.
+
+- Required Scope: N/A - this endpoint is publicly accessible
+- Path Param(s): `narrative_id` the ID of the document (e.g. `abcdefg987654.pdf`)
+- Header(s): You should specify `Accept: application/pdf`
+- Successful Response Code: 200
+
+Note that this endpoint will return an HTTP 404 if the document does not exist. 
+
+You can tell if a DMP ID (or work in progress DMP) has a narrative document by the presence of the `dmproadmap_related_identifiers` array with an entry for `"descriptor": "is_metadata_for"` and `"work_type": "output_management_plan"`. That entry will contain the URL for this endpoint.
+
+### POST api.dmphub-dev.cdlib.org/narratives
+
+- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.upload`
+- Headers(s): `Content-Type` should be `multipart/form-data`
+- Body: The binary PDF document
+- Successful Response Code: 201
+
+Example of the `items` array for a successful response will include the new download URL for the PDF document:
+```
+{
+  "dmproadmap_related_identifiers": [
+    {
+      "descriptor": "is_metadata_for",
+      "work_type": "output_management_plan",
+      "type": "url",
+      "identifier": "https://api.dmphub-dev.cdlib.org/narratives/83t838t83t.pdf"
+    }
+  ]
+}
+```
+
 ### GET api.dmphub-dev.cdlib.org/me
 
 Fetch the currently signed in user's info to assist with the pre-population of form fields.
@@ -407,19 +441,6 @@ See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 [<- Top](#table-of-contents)
 
 # Forthcoming endpoints
-
-## GET /dmps/{dmp_id}/narrative
-
-Retrieves the DMP narrative document for download. 
-
-- Required Scope: N/A - this endpoint is publicly accessible
-- Path Param(s): `dmp_id` the DMP ID you are uploading the document for. Do not include the protocol (e.g. `doi.org/10.12345/ABC123`)
-- Header(s): You should specify `Accept: application/pdf`
-- Successful Response Code: 200
-
-Note that this endpoint will return an HTTP 403 if the document does not exist. 
-
-You can tell if a DMP ID has a narrative document by the presence of the `dmproadmap_related_identifiers` array with an entry for `"descriptor": "is_metadata_for"` and `"work_type": "output_management_plan"`. That entry will contain the URL for this endpoint.
 
 ## PUT api.dmphub-dev.cdlib.org/dmps/{dmp_id}/narrative
 
