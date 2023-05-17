@@ -13,6 +13,8 @@
     - Search Repositories - `GET /repositories?search=term`
     - Get Contributor Roles - `GET /contributor_roles`
     - Get Awards - `GET /awards/crossref/{funder_id}`, `/awards/nih`, and `/awards/nsf`
+    - POST Narrative PDF - `POST /narratives`
+    - GET Narrative PDF - `GET /narratives/{narrative_id}`
     - Get Current User - `GET /me`
   - [Data Management Plans](#data-management-plans)
     - Validate a DMP (JSON) - `POST /dmps/validate`
