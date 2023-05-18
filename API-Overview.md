@@ -345,6 +345,159 @@ Example of the `items` array for a successful response will include the new down
 }
 ```
 
+### GET api.dmphub-dev.cdlib.org/wips
+
+Fetch all of the Work In Progress (WIP) DMPs for the owner.
+
+- Required Scope: `https://api.dmphub-dev.cdlib.org/write`
+- Query String Parameters: The owner of the WIP (e.g. `owner=you@example.com`)
+- Successful Response Code: 200
+
+Example of an item within the `items` array of a successful response:
+```
+{
+  "dmp": {
+    "contact": {
+      "name": "Doe, Jane A.",
+      "mbox": "jdoe@example.com",
+      "dmproadmap_affiliation": {
+        "name": "University of Exampleland",
+        "affiliation_id": {
+          "identifier": "https://ror.org/zzz000z",
+          "type": "ror"
+        }
+      },
+      "contact_id": {
+        "identifier": "https://orcid.org/0000-0000-0000-000X",
+        "type": "orcid"
+      }
+    },
+    "contributor": [
+      {
+        "name": "Doe, Jane A.",
+        "mbox": "jdoe@example.com",
+        "dmproadmap_affiliation": {
+          "name": "University of Exampleland",
+          "affiliation_id": {
+            "identifier": "https://ror.org/zzz000z",
+            "type": "ror"
+          }
+        },
+        "contributor_id": {
+          "identifier": "https://orcid.org/0000-0000-0000-000X",
+          "type": "orcid"
+        }
+      }
+    ],
+    "dataset": [
+      {
+        "distribution": [
+          {
+            "host": {
+              "title": "Dryad",
+              "description": "Dryad is an international repository of data …",
+              "url": "https://datadryad.org",
+              "dmproadmap_host_id": {
+                "identifier": "https://www.re3data.org/repository/r3d100000044",
+                "type": "url"
+              }
+            },
+            "personal_data": "yes",
+            "sensitive_data": "no",
+            "title": "Recordings of crickets in late summer",
+            "type": "image"
+          }
+        ]
+      }
+    ],
+    "dmphub_owner": {
+      "mbox": "you@example.com"
+    },
+    "dmphub_wip_id": {
+      "identifier": "20230518H654GE9M",
+      "type": "other"
+    },
+    "dmproadmap_privacy": "public",
+    "dmproadmap_related_identifiers": [
+      {
+        "work_type": "output_management_plan",
+        "descriptor": "is_metadata_for",
+        "identifier": "https://api.dmphub-dev.cdlib.org/narratives/12345abcdef.pdf",
+        "type": "url"
+      }
+    ],
+    "project": [
+      {
+        "title": "string",
+        "description": "The research project abstract",
+        "start": "2023-04-15",
+        "end": "2024-04-01",
+        "funding": [
+          {
+            "name": "National Institutes of Health (nih.gov)",
+            "funder_id": {
+              "identifier": "https://api.crossref.org/funders/100000002",
+              "type": "fundref"
+            },
+            "dmproadmap_opportunity_number": "The research project abstract",
+            "dmproadmap_award_amount": "The research project abstract",
+            "dmproadmap_project_number": "The research project abstract",
+            "grant_id": {
+              "identifier": "https://example.com/awards/12345",
+              "type": "url"
+            }
+          }
+        ]
+      }
+    ],
+    "title": "string"
+  }
+}
+```
+
+### POST api.dmphub-dev.cdlib.org/wips
+
+Save a Work In Progress (WIP) DMP. This endpoint allows us to save incomplete DMPs
+
+- Required Scope: `https://api.dmphub-dev.cdlib.org/write`
+- Body: The should contain the DMP metadata. The minimum amount of information to create a WIP is `{"dmp":{"title":"Test DMP","dmphub_owner":{"mbox":"you@example.com"}}`. 
+- Successful Response Code: 201
+
+This endpoint will return the DMP metadata you sent along with a new property called `dmphub_wip_id` which can be used to perform GET, PUT and DELETE actions against the WIP ID.
+
+See the example response from `GET /wips` above for to see what the response from this method will look like.
+
+### GET api.dmphub-dev.cdlib.org/wips/{wip_id+}
+
+Fetch a Work In Progress (WIP) DMP by it's id.
+
+- Required Scope: `https://api.dmphub-dev.cdlib.org/write`
+- Path: `wip_id` should match the `dmphub_wip_id` value
+- Successful Response Code: 200
+
+See the example response from `GET /wips` above for to see what the response from this method will look like.
+
+### PUT api.dmphub-dev.cdlib.org/wips/{wip_id+}
+
+Update a Work In Progress (WIP) DMP. This endpoint allows us to save changes to an incomplete DMP
+
+- Required Scope: `https://api.dmphub-dev.cdlib.org/write`
+- Path: `wip_id` should match the `dmphub_wip_id` value
+- Body: The should contain the DMP metadata. The minimum amount of information to create a WIP is `{"dmp":{"title":"Test DMP","dmphub_owner":{"mbox":"you@example.com"}}`. 
+- Successful Response Code: 200
+
+See the example response from `GET /wips` above for to see what the response from this method will look like.
+
+### DELETE api.dmphub-dev.cdlib.org/wips/{wip_id+}
+
+Delete a Work In Progress (WIP) DMP. 
+
+- Required Scope: `https://api.dmphub-dev.cdlib.org/delete`
+- Path: `wip_id` should match the `dmphub_wip_id` value
+- Successful Response Code: 200
+
+A successful response will return an empty `items` array.
+
 ### GET api.dmphub-dev.cdlib.org/me
 
 Fetch the currently signed in user's info to assist with the pre-population of form fields.
