@@ -13,8 +13,13 @@
     - Search Repositories - `GET /repositories?search=term`
     - Get Contributor Roles - `GET /contributor_roles`
     - Get Awards - `GET /awards/crossref/{funder_id}`, `/awards/nih`, and `/awards/nsf`
-    - POST Narrative PDF - `POST /narratives`
-    - GET Narrative PDF - `GET /narratives/{narrative_id}`
+    - Upload Narrative PDF - `POST /narratives`
+    - Download Narrative PDF - `GET /narratives/{narrative_id}`
+    - Get all Work in Progress for a user - `GET /wips?owner=foo@bar.com`
+    - Create a Work in Progress - `POST /wips`
+    - Get a Work in Progress - `GET /wips/{wip_id+}`
+    - Update a Work in Progress - `PUT /wips/{wip_id+}`
+    - Delete a Work in Progress - `DELETE /wips/{wip_id+}`
     - Get Current User - `GET /me`
   - [Data Management Plans](#data-management-plans)
     - Validate a DMP (JSON) - `POST /dmps/validate`
