@@ -7,27 +7,19 @@
 - [Error Code](#error-codes)
 - [Pagination](#pagination)
 - [Available Endpoints](#available-endpoints)
-  - [UI Support](#ui-support)
-    - Search Funders - `GET /funders?search=term`
-    - Search Affiliations - `GET /orgs?search=term`
-    - Search Repositories - `GET /repositories?search=term`
-    - Get Contributor Roles - `GET /contributor_roles`
-    - Get Awards - `GET /awards/crossref/{funder_id}`, `/awards/nih`, and `/awards/nsf`
+  - [Funder Award/Grant Search](#funder-award-search)
+    - Get awards from the Crossref API - `GET /awards/crossref/{funder_id}`
+    - Get awards from the National Institutes of Health (US) API - `/awards/nih` 
+    - Get awards from the National Science Foundation (US) / NASA API - `/awards/nsf`
+  - [DMP Narrative PDF Support](#narrative-support)
     - Upload Narrative PDF - `POST /narratives`
     - Download Narrative PDF - `GET /narratives/{narrative_id}`
-    - Get all Work in Progress for a user - `GET /wips?owner=foo@bar.com`
-    - Create a Work in Progress - `POST /wips`
-    - Get a Work in Progress - `GET /wips/{wip_id+}`
-    - Update a Work in Progress - `PUT /wips/{wip_id+}`
-    - Delete a Work in Progress - `DELETE /wips/{wip_id+}`
-    - Get Current User - `GET /me`
   - [Data Management Plans](#data-management-plans)
     - Validate a DMP (JSON) - `POST /dmps/validate`
     - Get a DMP - `GET /dmps/{dmp_id}`
     - Create a DMP - `POST /dmps`
     - Update a DMP - `PUT /dmps/{dmp_id}`
     - Tombstone a DMP - `DELETE /dmps/{dmp_id}`
-- [Future Endpoints](#forthcoming-endpoints)
 - [Example of DMP JSON Metadata](#examples-of-dmp-json-metadata)
 - [Explanation of DMP JSON Contents](#explanation-of-dmp-json-contents)
 
@@ -103,120 +95,13 @@ For endpoints that allow it, you can specify the total number of items `per_page
 
 # Available endpoints
 
-## UI Support
+## Funder Awards Search
 
-The following endpoints are meant to support UI pages for the DMPHub/DMPTool. They provide read only information for typeahead and select fields.
+The following endpoints are meant to support Funder award/grant searches. See the individual endpoint documentation for the available search terms and filters.
 
-### GET api.dmphub-dev.cdlib.org/funders?search=name
+All of these endpoints return the award/grant information in the same format. See below for an example.
 
-Allows you to search the list of available funder organizations. 
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
-- Query Param(s): `search` expects the name, acronym, or domain of the funder (e.g. 'National Institutes of Health', 'NIH' or 'nih.gov')
-- Successful Response Code: 200
-
-Example of the `items` array for a successful response:
-```
-[
-  {
-    "name": "National Institutes of Health (nih.gov)",
-    "weight": 3,
-    "funder_id": {
-"identifier": "https://api.crossref.org/funders/100000002",
-"type": "fundref"
-    },
-    "funder_api": "api.dmphub-dev.cdlib.org/awards/nsf",
-    "funder_api_query_fields": [
-      { "label": "Award id", "query_string_key": "project" },
-      { "label": "PI names", "query_string_key": "pi_names" },
-      { "label": "Title keywords", "query_string_key": "title" },
-      { "label": "Award year", "query_string_key": "years" }
-    ],
-    "funder_api_guidance": "Please enter an award id or a combination of title keywords, PI names and the award year."
-  },
-  {
-    "name": "National Science Foundation (nsf.gov)",
-    "funder_id": {
-"identifier": "https://api.crossref.org/funders/10000001",
-"type": "fundref"
-    }
-  }
-]
-```
-
-Note the first example contains `funder_api` fields. The presence of these fields indicates that you can query the funder to help find a research project proposal. This can aid in the automated population of DMP metadata.
-
-## GET api.dmphub-dev.cdlib.org/orgs?search=name
-
-Allows you to search the list of available organizations and institutions. 
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
-- Query Param(s): `search` expects the name, acronym, or domain of the funder (e.g. 'California Digital Library', 'CDL' or 'cdlib.org')
-- Successful Response Code: 200
-
-Example of the `items` array for a successful response:
-```
-[
-  {
-    "name": "California Digital Library (cdlib.org)",
-    "weight": 2,
-    "affiliation_id": {
-"identifier": "https://ror.org/03yrm5c26",
-"type": "ror"
-    }
-  }
-]
-```
-
-## GET api.dmphub-dev.cdlib.org/repositories?search=blah
-
-Allows you to search the list of available research output repositories. 
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
-- Query Param(s): `search` expects the name or domain of the repository (e.g. 'Dryad' or 'data dryad.org')
-- Successful Response Code: 200
-
-Example of the `items` array for a successful response:
-```
-[
-  {
-    "title": "Dryad",
-    "description": "Dryad is an international repository of data …",
-    "url": "https://datadryad.org",
-    "weight": 1,
-    "dmproadmap_host_id": {
-      "identifier": "https://www.re3data.org/repository/r3d100000044",
-      "type": "url"
-    }
-  }
-]
-```
-
-## GET api.dmphub-dev.cdlib.org/contributor_roles
-
-Allows you to search the list of available contributor roles. 
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
-- Successful Response Code: 200
-
-Example of the `items` array for a successful response:
-```
-[
-  { 
-    "label": "Data Manager",
-    "value": "https://credit.niso.org/contributor-roles/data_curation"
-  },
-  { 
-    "default": "true",
-    "label": "Principal Investigator",
-    "value": "https://credit.niso.org/contributor-roles/investigation"
-  }
-]
-```
-
-Note the default role will contain a ‘default’ entry and each entry contains a ‘label’ to display to the user.
-
-## GET api.dmphub-dev.cdlib.org/awards/crossref/{funder_id}
+### GET api.dmphub-dev.cdlib.org/awards/crossref/{funder_id}
 
 - Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
 - Path Param(s): `funder_id` should match the Crossref funder id returned by a result from `api.dmphub-dev.cdlib.org/funders`
@@ -229,9 +114,17 @@ Note the default role will contain a ‘default’ entry and each entry contains
 
 The ‘funder_id’ in the path should match the Crossref funder id value for the funder record For example: `10.12345/10000002`. 
 
-Note that this endpoint is intended to be used in conjunction with the `GET api.dmphub-dev.cdlib.org/funders?search=name` endpoint which will return the call for this endpoint. The `api_query_fields` returned by that endpoint will contain the exact list of available query string parameters along with labels to display in the UI when collecting user input for the parameters. See it's documentation for more details. 
+### GET api.dmphub-dev.cdlib.org/awards/nih
 
-Example of the `items` array for a successful response:
+Same as `awards/crossref/{funder_id}` above. This endpoint requires the scope, accepts the same query parameters and returns results in the same format. It does not require a `funder_id` as part of the path.
+
+### GET api.dmphub-dev.cdlib.org/awards/nsf
+
+Same as `awards/crossref/{funder_id}` above. This endpoint requires the scope, accepts the same query parameters and returns results in the same format. It does not require a `funder_id` as part of the path.
+
+### Example award/grant response
+
+All of the funder award endpoints return results in the following format. The structure of these responses is designed to make it easier to attach to a DMP ID metadata record.
 ```
 [
   {
@@ -302,21 +195,11 @@ Example of the `items` array for a successful response:
 ]
 ```
 
-Note that the items returned by this endpoint are meant to facilitate the pre-population of a DMP metadata record.
+## Narrative support
 
-## GET api.dmphub-dev.cdlib.org/awards/nih
+DMP IDs consist of high level metadata about a the intended plans for a project's outputs. Most funders however require a narrative document that a human audience can read. The following endpoints allow for you to upload and retrieve a DMP ID's corresponding narrative document as a PDF.
 
-Same as `awards/crossref/{funder_id}` above. This endpoint requires the scope, accepts the same query parameters and returns results in the same format. It does not require a `funder_id` as part of the path.
-
-Note that this endpoint is intended to be used in conjunction with the `GET api.dmphub-dev.cdlib.org/funders?search=name` endpoint which will return the call for this endpoint. See it's documentation for more details.
-
-## GET api.dmphub-dev.cdlib.org/awards/nsf
-
-Same as `awards/crossref/{funder_id}` above. This endpoint requires the scope, accepts the same query parameters and returns results in the same format. It does not require a `funder_id` as part of the path.
-
-Note that this endpoint is intended to be used in conjunction with the `GET api.dmphub-dev.cdlib.org/funders?search=name` endpoint which will return the call for this endpoint. See it's documentation for more details.
-
-## GET /dmps/narrative/{narrative_id+}
+### GET /dmps/narrative/{narrative_id+}
 
 Retrieves the DMP narrative document.
 
@@ -336,6 +219,8 @@ You can tell if a DMP ID (or work in progress DMP) has a narrative document by t
 - Body: The binary PDF document
 - Successful Response Code: 201
 
+The response from this endpoint returns the retrieval URL for the narrative document as a related identifier that should be attached to the DMP ID record.
+
 Example of the `items` array for a successful response will include the new download URL for the PDF document:
 ```
 {
@@ -348,190 +233,6 @@ Example of the `items` array for a successful response will include the new down
     }
   ]
 }
-```
-
-### GET api.dmphub-dev.cdlib.org/wips
-
-Fetch all of the Work In Progress (WIP) DMPs for the owner.
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/write`
-- Query String Parameters: The owner of the WIP (e.g. `owner=you@example.com`)
-- Successful Response Code: 200
-
-Example of an item within the `items` array of a successful response:
-```
-{
-  "dmp": {
-    "contact": {
-      "name": "Doe, Jane A.",
-      "mbox": "jdoe@example.com",
-      "dmproadmap_affiliation": {
-        "name": "University of Exampleland",
-        "affiliation_id": {
-          "identifier": "https://ror.org/zzz000z",
-          "type": "ror"
-        }
-      },
-      "contact_id": {
-        "identifier": "https://orcid.org/0000-0000-0000-000X",
-        "type": "orcid"
-      }
-    },
-    "contributor": [
-      {
-        "name": "Doe, Jane A.",
-        "mbox": "jdoe@example.com",
-        "dmproadmap_affiliation": {
-          "name": "University of Exampleland",
-          "affiliation_id": {
-            "identifier": "https://ror.org/zzz000z",
-            "type": "ror"
-          }
-        },
-        "contributor_id": {
-          "identifier": "https://orcid.org/0000-0000-0000-000X",
-          "type": "orcid"
-        }
-      }
-    ],
-    "dataset": [
-      {
-        "distribution": [
-          {
-            "host": {
-              "title": "Dryad",
-              "description": "Dryad is an international repository of data …",
-              "url": "https://datadryad.org",
-              "dmproadmap_host_id": {
-                "identifier": "https://www.re3data.org/repository/r3d100000044",
-                "type": "url"
-              }
-            },
-            "personal_data": "yes",
-            "sensitive_data": "no",
-            "title": "Recordings of crickets in late summer",
-            "type": "image"
-          }
-        ]
-      }
-    ],
-    "dmphub_owner": {
-      "mbox": "you@example.com"
-    },
-    "dmphub_wip_id": {
-      "identifier": "20230518H654GE9M",
-      "type": "other"
-    },
-    "dmproadmap_privacy": "public",
-    "dmproadmap_related_identifiers": [
-      {
-        "work_type": "output_management_plan",
-        "descriptor": "is_metadata_for",
-        "identifier": "https://api.dmphub-dev.cdlib.org/narratives/12345abcdef.pdf",
-        "type": "url"
-      }
-    ],
-    "project": [
-      {
-        "title": "string",
-        "description": "The research project abstract",
-        "start": "2023-04-15",
-        "end": "2024-04-01",
-        "funding": [
-          {
-            "name": "National Institutes of Health (nih.gov)",
-            "funder_id": {
-              "identifier": "https://api.crossref.org/funders/100000002",
-              "type": "fundref"
-            },
-            "dmproadmap_opportunity_number": "The research project abstract",
-            "dmproadmap_award_amount": "The research project abstract",
-            "dmproadmap_project_number": "The research project abstract",
-            "grant_id": {
-              "identifier": "https://example.com/awards/12345",
-              "type": "url"
-            }
-          }
-        ]
-      }
-    ],
-    "title": "string"
-  }
-}
-```
-
-### POST api.dmphub-dev.cdlib.org/wips
-
-Save a Work In Progress (WIP) DMP. This endpoint allows us to save incomplete DMPs
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/write`
-- Body: The should contain the DMP metadata. The minimum amount of information to create a WIP is `{"dmp":{"title":"Test DMP","dmphub_owner":{"mbox":"you@example.com"}}`. 
-- Successful Response Code: 201
-
-This endpoint will return the DMP metadata you sent along with a new property called `dmphub_wip_id` which can be used to perform GET, PUT and DELETE actions against the WIP ID.
-
-See the example response from `GET /wips` above for to see what the response from this method will look like.
-
-### GET api.dmphub-dev.cdlib.org/wips/{wip_id+}
-
-Fetch a Work In Progress (WIP) DMP by it's id.
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/write`
-- Path: `wip_id` should match the `dmphub_wip_id` value
-- Successful Response Code: 200
-
-See the example response from `GET /wips` above for to see what the response from this method will look like.
-
-### PUT api.dmphub-dev.cdlib.org/wips/{wip_id+}
-
-Update a Work In Progress (WIP) DMP. This endpoint allows us to save changes to an incomplete DMP
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/write`
-- Path: `wip_id` should match the `dmphub_wip_id` value
-- Body: The should contain the DMP metadata. The minimum amount of information to create a WIP is `{"dmp":{"title":"Test DMP","dmphub_owner":{"mbox":"you@example.com"}}`. 
-- Successful Response Code: 200
-
-See the example response from `GET /wips` above for to see what the response from this method will look like.
-
-### DELETE api.dmphub-dev.cdlib.org/wips/{wip_id+}
-
-Delete a Work In Progress (WIP) DMP. 
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/delete`
-- Path: `wip_id` should match the `dmphub_wip_id` value
-- Successful Response Code: 200
-
-A successful response will return an empty `items` array.
-
-### GET api.dmphub-dev.cdlib.org/me
-
-Fetch the currently signed in user's info to assist with the pre-population of form fields.
-
-This endpoint only ever returns the currently signed in user’s information. 
-**NOTE: It currently only returns the ‘canned’ data in the example.**
-
-- Required Scope: `https://api.dmphub-dev.cdlib.org/dev.read`
-- Successful Response Code: 200
-
-Example of the `items` array for a successful response:
-```
-[
-  {
-    "name": "Doe, Jane",
-    "mbox": "jane.doe@example.com",
-    "user_id": {
-      "identifier": "https://orcid.org/0000-0000-0000-000X",
-      "type": "orcid"
-    },
-    "affiliation": {
-      "name": "California Digital Library (cdlib.org)",
-      "affiliation_id": {
-        "identifier": "https://ror.org/03yrm5c26",
-        "type": "ror"
-      }
-    } 
-  }
-]
 ```
 
 ## Data Management Plans
