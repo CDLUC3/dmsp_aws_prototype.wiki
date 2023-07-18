@@ -2,7 +2,7 @@ The DMPHub is a metadata repository for Data Management Plans (DMPs). It is desi
 
 This repository contains all of the Infrastructure as Code (IaC) using Amazon Web Services (AWS). Please refer to the [Readme](https://github.com/CDLUC3/dmp-hub-cfn) or the topics below for more details.
 
-[Installation, Updating and Deleting AWS Resources](installation-and-setup)
+[Installation, Updating and Deleting AWS Resources](Installation,-Updating-and-Deleting-AWS-resources)
 
 [Database Overview](database)
 
