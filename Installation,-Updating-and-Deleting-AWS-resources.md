@@ -49,11 +49,7 @@ Note that the instructions below use the AWS CLI but you may set them up through
 Add your administrator email to the SSM parameter store. This email will receive fatal error messages produced by the Lambdas
 - Admin email: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/AdminEmail --value "[email]" --type "String"`
 
-### CodeBuild Email
-Add your CodeBuild email address to the SSM parameter store. This email will receive the outputs of the build process when CodeBuild runs
-- Admin email: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/AdminEmail --value "[email]" --type "String"`
-
-**Note:** After the sqs.yaml stack is created, AWS will send an email addresses you define here. You will need to click the link in that email to confirm both subscriptions!
+**Note:** After the sqs.yaml stack is created, AWS will send an email addresses you define here. You will need to click the link in that email to confirm the subscription!
 
 ### VPC, Subnets and HostedZone
 If you were unable to define your VPC, Subnets or HostedZone within a CloudFormation template, or were unable to set their Ids as stack outputs, then you will need to add them as SSM parameters.
@@ -61,16 +57,6 @@ If you were unable to define your VPC, Subnets or HostedZone within a CloudForma
 - Hosted Zone Id: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/HostedZoneId --value "[the HostedZone ID]" --type "String"`
 - Private Subnet Id (repeat as many times as necessary): `aws ssm put-parameter --name /uc3/dmp/hub/[env]/PrivateSubnet[A]Id --value "[the Subnet ID]" --type "String"`
 - Public Subnet Id (repeat as many times as necessary): `aws ssm put-parameter --name /uc3/dmp/hub/[env]/PublicSubnet[A]Id --value "[the Subnet ID]" --type "String"`
-
-### DMPTool RDS Database credentials
-The following SSM parameters should be defined prior to the creation of the Pipeline stack:
-- DBA Username: `aws ssm put-parameter --name /uc3/dmp/tool/dev/RdsDbaUsername --value "[username]" --type "SecureString"`
-- DBA Password: `aws ssm put-parameter --name /uc3/dmp/tool/dev/RdsDbaPassword --value "[password]" --type "SecureString"`
-
-### DMPTool Rails credentials
-The following SSM parameters should be defined prior to the creation of the Pipeline stack:
-- Rails master.key: `was ssm put-parameter --name /uc3/dmp/tool/dev/RailsMasterKey --value "[master_key]" --type "SecureString"`
-- Rails credentials.yaml.enc: `was ssm put-parameter --name /uc3/dmp/tool/dev/RailsCredentials --value "[credentials_enc]" --type "SecureString"`
 
 ### EZID Credentials
 The following SSM parameters should be defined for integration with EZID for registering DOIs:
@@ -97,10 +83,6 @@ You can use `aws ssm get-parameters-by-path --path '/uc3/dmp/hub/[env]/'` to see
 
 Any new parameters should maintain the `/uc3/dmp/hub/[env]/` prefix!
 
-## Accessing the RDS instance to seed the database
-
-We highly recommend spinning up a Cloud9 instance if you need to establish temporary access to the RDS instance. Once your Cloud9 instance has been created, find its EC2 Security Group Id in the AWS console and then edit the RDS DBSecurityGroup in the console and add an inbound rule that allows the Cloud9 Security Group access via port 3306. Once that rule is in place you should be able to connect to the RDS instance via `mysql dmp -h [your RDS instance] -u [your RDS user] -p [your RDS password]`
-
 ## Modifying the Sceptre config
 
 Sceptre uses configuration YAML files that work in conjunction with the CloudFormation templates. They allow us to pull in variables from various locations (e.g. SSM, other CloudFormation stacks, etc.) and inject them into the CloudFormation templates as parameters.
@@ -123,26 +105,34 @@ Once all of the above steps have been completed, you can build the DMPHub system
 
 If this is your first time building the system, then run the following to build out the entire stack:
 
-- `sceptre create [env]/regional/pipeline.yaml` which will build out the CodePipeline that watches the [dmp-hub-ui repository](https://github.com/CDLUC3/dmp-hub-ui), the S3 buckets, and the SSL Cert, WAF, CloudFront Distro, Route53 records which are defined in `[env]/global/`
 - `sceptre create [env]/regional/sqs.yaml` builds out the SQS Queue and SNS topics that will be used by the Lambdas to send fatal error emails to the AdminEmail you defined in SSM and the CodeBuild to email the results of the build to the CodeBuildEmail you defined in SSM.
 - `sceptre create [env]/regional/eventbridge.yaml` builds out the custom EventBus and Archive which are used by the Lambdas to send messages to other Lambdas (e.g. postDmps Lambda with send an event that triggers the EzidPublisher Lambda).
 - `sceptre create [env]/regional/cognito.yaml` builds out the Cognito UserPool and Cognito clients so that they can access the API Gateway created in the next step
-- `sceptre create [env]/regional/dynamo.yaml` builds the Dynamo Table and then kicks off the AWS SAM build and deploy for the Lambdas and API Gateway resources.
-- `sceptre create [env]/regional/rds.yaml` builds the RDS Database Instance. You should seed the database once it has been created by running: `mysql dmp -h [host] -u [username] -p [password] < [file].sql` (A common approach would be to use a recent `mysqldump`. You can also use a snapshot of an existing RDS instance if available (see the `config/[env]/regional/rds.yaml` file for instructions on using a snapshot to seed the database)
+- `sceptre create [env]/regional/dynamo.yaml` builds the Dynamo Table and then kicks off the AWS SAM build and deploy for the Lambdas and API Gateway resources as well as the Swagger API documentation.
 
 Note that if a stack already exists, Sceptre will skip that stack.
 
 If you need to create a stack individually just specify that template. For example: `sceptre create [env]/[regional|global]/[template].yaml`
 
 ### Updating
-If the system has already been built and you want to apply a change you have made to one of the config or template files, then run `sceptre update [env]/[config/template].yaml`.
+If the system has already been built and you want to apply a change to one of the Sceptre managed resources you should run `sceptre update [env]/[config/template].yaml`.
 
-If you need to update a stack individually just specify that template. For example: `sceptre update [env]/alb.yaml`
+If you want to update one of the Lambda functions located in `src/sam/functions` then you will need to run the following script from the project root: `cd src/sam && ruby sam_build_deploy.rb dev true true` The first arg is the environment, the second boolean arg indicates whether or not to run SAM build and the third boolean arg is whether or not to run SAM deploy.
+
+If you need to update one of the Ruby gems located in `src/sam`gems` then you will need to:
+1. Update the `[gem_dir]/lib/uc3-dmp-[gem_name]/version.rb` file to increment the gem version 
+2. run the following from that gem's directory (note you will need to be logged into RubyGems): `rm *.gem && gem build uc3-dmp-[gem_name].gemspec && gem push uc3-dmp-[gem_name]-[version].gem` 
+3. Once the gem has been uploaded to RubyGems, you can then run `cd src/sam/layers && bundle update uc3-dmp-[gem_name]` to update the LambdaLayer.
+4. Then run `cd src/sam && ruby sam_build_deploy.rb [env] true true` to rebuild the LambdaLayer and Functions and deploy them
+
+If you want to update the Swagger documentation you will need to run: `cd ./src/swagger && ruby build_openapi_spec.rb dev 4.18.1` where the 1st arg is the environment and the 2nd is the version of Swagger you want to use. If it is not already installed, the script will install it for you.
 
 ### Deleting
 If you want to delete the entire ecosystem, then run `sceptre delete [env]/s3.yaml`
 
 If you need to delete a stack individually just specify that template. For example: `sceptre delete [env]/alb.yaml`
+
+If you want to delete the API Gateway or Lambda resources you will need to run `cd src/sam && ruby sam_build_deploy.rb [env] false false` The 2 false args tell the script to perform a SAM delete.
 
 Note that certain resources will NOT get deleted if they contain content. For example any S3 buckets, ECR repositories and DynamoDB tables. We recommend retaining these in AWS or offload their content (or create a snapshot in the case of Dynamo) before deleting.
 
