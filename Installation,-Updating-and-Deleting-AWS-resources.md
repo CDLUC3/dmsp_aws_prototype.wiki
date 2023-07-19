@@ -68,7 +68,6 @@ The following SSM parameters should be defined for integration with EZID for reg
 - EZID password: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidPassword --value "[password]" --type "SecureString"`
 - EZID shoulder: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidShoulder --value "[shoulder]" --type "String"`
 - EZID username: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidUsername --value "[username]" --type "SecureString"`
-- EZID paused mode: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidPaused --value "false" --type "Boolean"`
 
 Note: The 'EzidDebugMode' boolean instructs the EzidPublisher Lambda to skip the process of contacting EZID. This can be used when testing DMP record creation. The 'EzidPaused' boolean instructs the EzidPublisher Lambda to stash the work into the EventBus' Archive so that it can be processed at a later date. This is typically used when EZID is going to be offline for a maintenance period.
 
@@ -107,7 +106,7 @@ If this is your first time building the system, then run the following to build 
 
 - `sceptre create [env]/regional/sqs.yaml` builds out the SQS Queue and SNS topics that will be used by the Lambdas to send fatal error emails to the AdminEmail you defined in SSM and the CodeBuild to email the results of the build to the CodeBuildEmail you defined in SSM.
 - `sceptre create [env]/regional/eventbridge.yaml` builds out the custom EventBus and Archive which are used by the Lambdas to send messages to other Lambdas (e.g. postDmps Lambda with send an event that triggers the EzidPublisher Lambda).
-- `sceptre create [env]/regional/cognito.yaml` builds out the Cognito UserPool and Cognito clients so that they can access the API Gateway created in the next step
+- `sceptre create [env]/regional/cognito.yaml` builds out the Cognito UserPool and Cognito clients so that they can access the API Gateway created in the next step. It will also trigger the build for the ACM cert, WAF, route53 and CloudFront resources.
 - `sceptre create [env]/regional/dynamo.yaml` builds the Dynamo Table and then kicks off the AWS SAM build and deploy for the Lambdas and API Gateway resources as well as the Swagger API documentation.
 
 Note that if a stack already exists, Sceptre will skip that stack.
