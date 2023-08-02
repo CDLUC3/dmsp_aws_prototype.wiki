@@ -108,6 +108,7 @@ If this is your first time building the system, then run the following to build 
 - `sceptre create [env]/regional/eventbridge.yaml` builds out the custom EventBus and Archive which are used by the Lambdas to send messages to other Lambdas (e.g. postDmps Lambda with send an event that triggers the EzidPublisher Lambda).
 - `sceptre create [env]/regional/cognito.yaml` builds out the Cognito UserPool and Cognito clients so that they can access the API Gateway created in the next step. It will also trigger the build for the ACM cert, WAF, route53 and CloudFront resources.
 - `sceptre create [env]/regional/dynamo.yaml` builds the Dynamo Table and then kicks off the AWS SAM build and deploy for the Lambdas and API Gateway resources as well as the Swagger API documentation.
+- `sceptre create [env]/global/cloudfront.yam` builds out the CloudFront distribution and uploads the landing page and Swagger API
 
 Note that if a stack already exists, Sceptre will skip that stack.
 
