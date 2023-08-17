@@ -27,6 +27,8 @@ Here is an example event:
 }
 ```
 
+Please note that these Lambdas don't return a response. If a fatal error occurs, the email address defined in the `/uc3/dmp/hub/[env]/AdminEmail` SSM parameter is sent a message with the error details. The admin can then check the logs for more information.
+
 ## EZID Publisher
 
 This Lambda manages interaction with the [EZID system](https://ezid.cdlib.org/doc/apidoc.html) which we use to register our DMP IDs (aka DOIs). The DMPHub preassigns its own DMP ID values using the shoulder stored in the SSM parameter store (e.g. shoulder: '10.12345' and a randomly generated id like 'ABC123z9' would result in a DMP ID of `https://doi.org/10.12345/ABC123z9`).
@@ -51,7 +53,7 @@ Please note that an email is sent to the address defined in the `/uc3/dmp/hub/[e
 
 When EZID is back online, you can replay the events by:
 - `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidPaused --type String --value false --overwrite`
-- `aws events start-replay --event-source-arn [Archive ARN] --event-start-time "2023-08-16T13:15:00" --event-end-time "2023-08-16T13:35:00" --replay-name "resumeEZID-2023-08-16_13:32UTC" --destination "Arn=[EventBus ARN]"`
+- `aws events start-replay --event-source-arn [Archive ARN] --event-start-time "2023-08-16T13:15:00" --event-end-time "2023-08-16T13:35:00" --replay-name "resumeEZID-2023-08-16T13-32UTC" --destination "Arn=[EventBus ARN]"`
 
 Note that times should be in UTC and the `--replay-name` should be unique!
 
