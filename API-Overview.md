@@ -11,6 +11,8 @@
     - Get awards from the Crossref API - `GET /awards/crossref/{funder_id}`
     - Get awards from the National Institutes of Health (US) API - `/awards/nih` 
     - Get awards from the National Science Foundation (US) / NASA API - `/awards/nsf`
+  - [Citations](#citations)
+    - Pass a DOI to fetch it's BibTex citation (if the DOI host supports it)
   - [DMP Narrative PDF Support](#narrative-support)
     - Upload Narrative PDF - `POST /narratives`
     - Download Narrative PDF - `GET /narratives/{narrative_id}`
@@ -194,6 +196,23 @@ All of the funder award endpoints return results in the following format. The st
   }
 ]
 ```
+
+## Citation Retrieval
+
+The following endpoints are meant to support the retrieval of citations for DOIs.
+
+All of these endpoints return the citation information in the same format. See below for an example.
+
+### POST api.dmphub.uc3dev.cdlib.net/citations
+
+- Required Scope: `https://api.dmphub.uc3dev.cdlib.net/dev.read`
+- Headers(s): `Content-Type` should be `application/json`
+- Body: A JSON object containing:
+  - **dois**: An array of DOIs that you want to convert to citations (e.g. `["https://doi.org/11.2222/ABC123","99.8888/ZYX987"]`)
+  - **style**: (optional) the citation style you would like to receive see the [list of styles here](https://github.com/citation-style-language/styles). The system returns `chicago-author-date` by default.
+- Successful Response Code: 200
+
+Please note that many hosts behind a DOI (e.g. a journal website) can be slow to return the BibTex citation format for a DOI. This means you should limit the size of the `dois` array to 5 DOIs at a time. This endpoint will automatically timeout after 1 minute.
 
 ## Narrative support
 
