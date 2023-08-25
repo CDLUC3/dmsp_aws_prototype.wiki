@@ -214,6 +214,18 @@ All of these endpoints return the citation information in the same format. See b
 
 Please note that many hosts behind a DOI (e.g. a journal website) can be slow to return the BibTex citation format for a DOI. This means you should limit the size of the `dois` array to 5 DOIs at a time. This endpoint will automatically timeout after 1 minute.
 
+Example of the `items` array for a successful response will include the new DOI and the citation (or null if the BibTex could not be retrieved from the DOI host:
+```json
+[
+  { 
+    "doi": "https://doi.org/11.2222/ABC123",
+    "citation": "<p>Fin clips and liver samples are sent to the Pacific Biological Station for stock identification. Currently, we have results from 2015-2019.&nbsp;</p> <p>These data could be published in a stand alone data package, with an accompanying data paper. Currently, they reside in the JSP GitHub repo along with the JSP Time-series dataset.</p>"
+  }, {
+    "doi": "https://doi.org/99.8888/ZYX987", 
+    "citation": null 
+  }
+]
+
 ## Narrative support
 
 DMP IDs consist of high level metadata about a the intended plans for a project's outputs. Most funders however require a narrative document that a human audience can read. The following endpoints allow for you to upload and retrieve a DMP ID's corresponding narrative document as a PDF.
