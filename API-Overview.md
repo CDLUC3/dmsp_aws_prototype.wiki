@@ -11,7 +11,7 @@
     - Get awards from the Crossref API - `GET /awards/crossref/{funder_id}`
     - Get awards from the National Institutes of Health (US) API - `/awards/nih` 
     - Get awards from the National Science Foundation (US) / NASA API - `/awards/nsf`
-  - [Citations](#citations)
+  - [Citations](#citation-retrieval)
     - Pass a DOI to fetch it's BibTex citation - `POST /citations`
   - [DMP Narrative PDF Support](#narrative-support)
     - Upload Narrative PDF - `POST /narratives`
