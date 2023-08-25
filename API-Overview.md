@@ -225,6 +225,7 @@ Example of the `items` array for a successful response will include the new DOI 
     "citation": null 
   }
 ]
+```
 
 ## Narrative support
 
