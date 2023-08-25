@@ -12,7 +12,7 @@
     - Get awards from the National Institutes of Health (US) API - `/awards/nih` 
     - Get awards from the National Science Foundation (US) / NASA API - `/awards/nsf`
   - [Citations](#citations)
-    - Pass a DOI to fetch it's BibTex citation (if the DOI host supports it)
+    - Pass a DOI to fetch it's BibTex citation - `POST /citations`
   - [DMP Narrative PDF Support](#narrative-support)
     - Upload Narrative PDF - `POST /narratives`
     - Download Narrative PDF - `GET /narratives/{narrative_id}`
