@@ -289,6 +289,7 @@ Explanation of DMP item attributes that are used internally by the DMPHub and ar
 - **SK** - **required** The sort key which represents the DMP version. The most current version is always `VERSION#latest` and prior versions use a date time stamp in UTC (e.g. `VERSION#2022-10-03T09:15:32+00:00`)
 - **"dmphub_created_at** - The date time stamp (UTC) of when the original version of the DMP was added to the DMPHub. This value remains the same regardless of the version (e.g. `2022-10-03T09:15:32+00:00`).
 - **dmphub_modification_day** - The date of the version (UTC) (e.g. `2022-11-29`) which is used to facilitate querying and sorting.
+- **dmphub_modifications** - Related works and Grant information acquired by an external system (not the owner of the record or the system of provenance). These items are added onto the main DMP ID record when they are accepted after an admin or the owner approves/confirms the item in the DMPTool UI.
 - **dmphub_provenance_id** - The `PK` of the Provenance system that created the DMP (e.g. `PROVENANCE#example`)
 - **dmphub_provenance_identifier** - The Provenance system's internal identifier for the DMP. This is used in conjunction with the Provenance system's `redirectUri` to send updates to the Provenance system (e.g. `https://example.com/dmps/989898` or `989898`)
 - **dmphub_updated_at** - The date time stamp (UTC) that this version of the DMP was added to the DMPHub. This value is used to create the official version `SK` the next time an update is made to the DMP.
