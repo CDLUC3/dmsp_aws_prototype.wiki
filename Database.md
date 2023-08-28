@@ -175,6 +175,56 @@ The following JSON object represents a DMP item in the Dynamo table.
   "description": "<p>The example data management plan for the DMPHub.</p>",
   "dmphub_created_at": "2022-11-29T19:49:08+00:00",
   "dmphub_modification_day": "2022-11-29",
+  "dmphub_modifications": [
+    {
+      "id": "ZYXW9876",
+      "provenance": "datacite",
+      "timestamp": "2023-07-27T15:08:32+07:00",
+      "note": "data received from event data",
+      "status": "pending",
+      "dmproadmap_related_identifiers": [
+        {
+          "work_type": "dataset",
+          "descriptor": "references",
+          "type": "doi",
+          "identifier": "https://dx.doi.org/77.6666/H5H5H5"
+        },
+        {
+          "work_type": "paper",
+          "descriptor": "is_cited_by",
+          "type": "url",
+          "identifier": "https://academic.site/papers/123"
+        }
+      ],
+      "funding": {
+        "name": "National Science Foundation",
+        "funder_id": {
+          "type": "ror",
+          "identifier": "https://ror.org/021nxhr62"
+        },
+        "funding_status": "granted",
+          "grant_id": {
+          "identifier": "https://doi.org/11.1111/2019.22702-3",
+          "type": "doi"
+        }
+      }
+     }, 
+     {
+       "id": "ZYXW9878",
+       "provenance": "datacite",
+       "timestamp": "2023-07-27T15:08:52+07:00",
+       "note": "data received from event data",
+       "status": "accepted",
+       "dmproadmap_related_identifiers": [
+         {
+           "work_type": "article",
+           "descriptor": "is_cited_by",
+           "type": "url",
+           "identifier": "https://doi.org/22.33333/pubmed.1242345234"
+         }
+       ]
+     }
+  ],
   "dmphub_provenance_id": "PROVENANCE#example",
   "dmphub_provenance_identifier": "https://example.com/dmps/989898",
   "dmphub_updated_at": "2022-11-29T19:49:08+00:00",
