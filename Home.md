@@ -8,6 +8,8 @@ This repository contains all of the Infrastructure as Code (IaC) using Amazon We
 
 [DMP Versioning](DMP-ID-Versioning)
 
+[DMP Augmentation](DMP-Augmentation)
+
 [API Overview](api-overview)
 
 [Event Driven Lambdas](lambdas-triggered-by-eventbridge)
