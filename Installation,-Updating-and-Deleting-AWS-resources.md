@@ -19,7 +19,9 @@ You will also need to have a domain name for your system and create a [Hosted Zo
 
 We recommend building the above resources with CloudFormation so that you can export the VPC Id, Subnet Ids and Hosted Zone Id as [stack outputs](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html) so that they are available to the templates in this repository. If they were not built by Cloud Formation, then you can place them in SSM parameters and update the `config/[env]/*.yaml` files to fetch them from SSM instead of an existing stack (see below for more info on the necessary SSM parameters).
 
-Once you've identified these ids you will need to update the following Sceptre config files: `cert.yaml`, `cognito-api.yaml`, `cognito-ui.yaml`, `config.yaml` and `route53.yaml`
+These Ids should all be available as 'Outputs' of a CloudFormation template. You may need to update the `[env]/[context]/config.yaml` files to point to the correct external CloudFormation stacks.
+
+If the values are not available in the CloudFormation stack, then you should update the `initial_setup.rb` file so that you can pass these ids in and have them added to your SSM parameter store. If you do this, you will need to update the `[env]/[context]/config.yaml` files as well as the `src/sam/sam_build_deploy.rb` file to make sure your other CloudFormation files retrieve the proper identifiers.
 
 ## Sceptre installation and setup
 
