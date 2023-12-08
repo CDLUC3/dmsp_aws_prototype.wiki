@@ -45,6 +45,8 @@ The following [SSM parameters](https://docs.aws.amazon.com/systems-manager/lates
 
 Note that the instructions below use the AWS CLI but you may set them up through the AWS console as well.
 
+You can run `ruby initial_setup.rb -h` to see the options available for setting the below SSM parameters OR run them individually as defined below. 
+
 `[env]` in the examples below would be changed to the environment you are working in (e.g. 'dev', 'stg', 'prd', 'foo', etc.)
 
 ### Administrator Email
