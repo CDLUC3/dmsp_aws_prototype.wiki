@@ -47,7 +47,25 @@ Note that the instructions below use the AWS CLI but you may set them up through
 
 You can run `ruby initial_setup.rb -h` to see the options available for setting the below SSM parameters OR run them individually as defined below. 
 
-`[env]` in the examples below would be changed to the environment you are working in (e.g. 'dev', 'stg', 'prd', 'foo', etc.)
+For example:
+```
+> ruby initial_setup.rb -h                                                                                                                        
+Usage: ruby initial_setup [options]
+    -e, --environment ENV            The environment (Example: dev)
+    -r, --region AWS_REGION          The AWS region (Default: us-west-2)
+    -o, --override                   Replace existing values
+    -a, --admin-email EMAIL          The Administrator email address (Example: me@example.com)
+    -x, --pause-ezid                 Pause EZID submissions
+    -m, --ezid-debug-mode            Increase Lambda log output
+    -n, --ezid-orgname NAME          Your EZID hosting institution name (Example: 'University of Example')
+    -s, --ezid-shoulder SHOULDER     Your EZID DOI shoulder (Example: 10.00000/Z9)
+    -u, --ezid-username USER         Your EZID username (Example: player-one)
+    -p, --ezid-password PWD          Your EZID password (Example: Pl@y3rOne)
+
+> ruby initial_setup.rb -e dev -r us-west-2 -a my-email@example.com -x -m -n 'My Organization Name' -s 10.00000/Z9 -u username -p password 
+```
+
+If you prefer to add the SSM Parameters individually you can copy paste the following commands:
 
 ### Administrator Email
 Add your administrator email to the SSM parameter store. This email will receive fatal error messages produced by the Lambdas
