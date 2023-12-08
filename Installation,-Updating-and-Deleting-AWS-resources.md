@@ -51,13 +51,6 @@ Add your administrator email to the SSM parameter store. This email will receive
 
 **Note:** After the sqs.yaml stack is created, AWS will send an email addresses you define here. You will need to click the link in that email to confirm the subscription!
 
-### VPC, Subnets and HostedZone
-If you were unable to define your VPC, Subnets or HostedZone within a CloudFormation template, or were unable to set their Ids as stack outputs, then you will need to add them as SSM parameters.
-- VPC Id: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/VpcId --value "[the VPC ID]" --type "String"`
-- Hosted Zone Id: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/HostedZoneId --value "[the HostedZone ID]" --type "String"`
-- Private Subnet Id (repeat as many times as necessary): `aws ssm put-parameter --name /uc3/dmp/hub/[env]/PrivateSubnet[A]Id --value "[the Subnet ID]" --type "String"`
-- Public Subnet Id (repeat as many times as necessary): `aws ssm put-parameter --name /uc3/dmp/hub/[env]/PublicSubnet[A]Id --value "[the Subnet ID]" --type "String"`
-
 ### EZID Credentials
 The following SSM parameters should be defined for integration with EZID for registering DOIs:
 - EZID api url (e.g. `https://ezid-stg.cdlib.org/`): `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidApiUrl --value "[url]" --type "String"`
