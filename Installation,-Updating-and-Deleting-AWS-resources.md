@@ -67,6 +67,10 @@ Usage: ruby initial_setup [options]
 
 If you prefer to add the SSM Parameters individually you can copy paste the following commands:
 
+### Route53 HostedZoneId
+Add your HostedZone id to the SSM parameter store. 
+- Admin email: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/HostedZoneId --value "[id]" --type "String"`
+
 ### Administrator Email
 Add your administrator email to the SSM parameter store. This email will receive fatal error messages produced by the Lambdas
 - Admin email: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/AdminEmail --value "[email]" --type "String"`
