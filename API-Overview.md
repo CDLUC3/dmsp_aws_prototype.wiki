@@ -15,13 +15,15 @@
     - Pass a DOI to fetch it's BibTex citation - `POST /citations`
   - [DMP Narrative PDF Support](#narrative-support)
     - Upload Narrative PDF - `POST /narratives`
-    - Download Narrative PDF - `GET /narratives/{narrative_id}`
   - [Data Management Plans](#data-management-plans)
     - Validate a DMP (JSON) - `POST /dmps/validate`
     - Get a DMP - `GET /dmps/{dmp_id}`
     - Create a DMP - `POST /dmps`
     - Update a DMP - `PUT /dmps/{dmp_id}`
     - Tombstone a DMP - `DELETE /dmps/{dmp_id}`
+- [Forthcoming Endpoint](#forthcoming-endpoints)
+    - Search/Filter DMPs - `GET /dmps`
+    - Download Narrative PDF - `GET /narratives/{narrative_id}`
 - [Example of DMP JSON Metadata](#examples-of-dmp-json-metadata)
 - [Explanation of DMP JSON Contents](#explanation-of-dmp-json-contents)
 
@@ -335,27 +337,24 @@ See [the DMP ID examples](#full-dmp-metadata) below for an example response.
 
 # Forthcoming endpoints
 
-## PUT api.dmphub.uc3dev.cdlib.net/dmps/{dmp_id}/narrative
+## GET api.dmphub.uc3dev.cdlib.net/dmps
 
-Uploads a DMP narrative document (preferably as PDF). 
+Fetch a list of available DMPs. Sort/filter options TBD.
+
+- Required Scope: `https://api.dmphub.uc3dev.cdlib.net/dev.upload`
+- Successful Response Code: 200
+
+## GET api.dmphub.uc3dev.cdlib.net/narratives/{dmp_id}
+
+Downloads a DMP narrative document. Public DMPs include a direct download link in the `dmproadmap_related_identifiers` section (e.g. `"dmproadmap_related_identifiers":[{ "descriptor": "is_metadata_for", "work_type": "output_management_plan", "type": "url", "identifier": "https://dmphub.uc3dev.cdlib.net/narratives/{narrative_id}"}]`. This endpoint is geared towards accessing the PDF of a DMP that is NOT public. 
 
 - Required Scope: `https://api.dmphub.uc3dev.cdlib.net/dev.upload`
 - Path Param(s): `dmp_id` the DMP ID you are uploading the document for. Do not include the protocol (e.g. `doi.org/10.12345/ABC123`)
-- Header(s): You should specify `Content-Type: application/pdf`
 - Successful Response Code: 200
 
-A successful response will contain the [full DMP metadata](#full_dmp_metadata) with the addition of the PDF document as an entry to the `dmproadmap_related_identifiers` with a `descriptor` of 'is_metadata_for'. For example:
+A successful response will contain a short lived URL that can be used to download the narrative document. Please note, that this endpoint requires authorization, and you will only be able to access the narrative documents that belong to your organization.
 ```
-{
-  "dmproadmap_related_identifiers": [
-    {
-      "descriptor": "is_metadata_for",
-      "work_type": "output_management_plan",
-      "type": "url",
-      "identifier": "https://api.dmphub.uc3dev.cdlib.net/dmps/10.12345/ABC123/narrative"
-    }
-  ]
-}
+"https://dmphub.uc3dev.cdlib.net/narratives/12345abcdefg12345abcdeg"
 ```
 
 [<- Top](#table-of-contents)
