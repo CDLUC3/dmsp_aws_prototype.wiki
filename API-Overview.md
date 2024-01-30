@@ -390,7 +390,7 @@ The following is an example of the bare minimum amount of metadata needed for a 
       }
     },
     "dmp_id": {
-      "identifier": "https://example.com/data_management_plans/u9345ht9h35",
+      "identifier": "https://doi.org/10.12345/A1B2C3D4",
       "type": "url"
     },
     "project": [
