@@ -5,7 +5,6 @@
 - [Standard Headers](#standard-headers)
 - [Response Structures](#response-structures)
 - [Error Code](#error-codes)
--
 - [Pagination](#pagination)
 - [Available Endpoints](#available-endpoints)
   - [Funder Award/Grant Search](#funder-award-search)
