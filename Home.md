@@ -8,7 +8,7 @@ This repository contains all of the Infrastructure as Code (IaC) using Amazon We
 
 [DMP Versioning](DMP-ID-Versioning)
 
-[Harvesting Related Works and Funding Information](DMP-Augmentation)
+[Harvesting Related Works and Funding Information](Harvesting-Related-Works)
 
 [API Overview](api-overview)
 
