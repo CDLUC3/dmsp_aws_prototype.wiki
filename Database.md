@@ -19,6 +19,7 @@ The following JSON object represents a provenance system record. All provenance 
   "downloadUri": "https://example.com/api/dmps/",
   "homepage": "https://example.com",
   "name": "Example System",
+  "org_access_level": "restricted",
   "redirectUri": "https://example.com/callback",
   "seedingWithLiveDmpIds": true,
   "tokenUri": "https://example.com/oauth/token"
@@ -32,6 +33,7 @@ Explanation of Provenance item attributes:
 - **downloadUri** - The endpoint that the DMPHub can use to download the DMP as a PDF (if applicable). The specific location of the PDF is embedded in the DMP's JSON as a `dmproadmap_related_identifier` with the `"descriptor": "is_metadata_for"` and `"work_type": "output_management_plan"`. Note that the system will first check that the target of that related identifier matches the downloadUri defined here (e.g. https://example.org/dmps/download/). If it does not match, an error is raised. This prevents downloads from unknown/unverified locations
 - **homepage** - **required** The landing page for the external system (displayed in the UI)
 - **name** - **required** The name of the external system (displayed in the UI)
+- **org_access_level** - **required** The access level for the provenance system. "all": the system can query and mutate all DMPs, "restricted": the system can query and mutate any of the DMPs associated with the ROR ids listed in the corresponding SSM param `/uc3/dmp/tool/provenance/[provenance-name]/ror_list`, "public": the system may only query (NO mutations) public DMPs
 - **redirectUri** - The URI that the DMPHub can use to send updates about the DMP. For example if the DMPHub learns of a grant ID that was associated with the DMP, it will send that information back to external system via this URI.
 - **seedingWithLiveDmpIds** - Flag that can be used when seeding DMPs from an external system to the DMPHub this flag will use the provided DMP ID instead of minting a new one with EZID. __Note that the DMP ID targets would need to be updated with the minting authority
 so that they point to the new DMPHub landing page.__ (default is false)
