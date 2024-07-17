@@ -598,6 +598,45 @@ The following is an example of a complete DMP ID metadata record:
         "timestamp": "2021-11-08T19:06:04+00:00", 
         "url": "https://api.dmphub.uc3[env].cdlib.net/dmps/10.12345/ABCDEFG?version=2021-11-08T19:06:04+00:00"
       }
+    ],
+    "dmphub_modifications": [
+      {
+        "id": "2024-07-17-43a48338",
+        "provenance": "Datacite via Zenodo",
+        "augmenter_run_id": "70ccbf7f65a67300",
+        "timestamp": "2024-07-15T16:02:13Z",
+        "dmproadmap_related_identifiers": [
+          {
+            "identifier": "10.5281/zenodo.7754395",
+            "citation": "Shin, Riley, Becky Grady. 2023. “Example Dataset.” Zenodo. <a href=\"http://doi.org/10.99999/zenodo.99999\" target=\"_blank\">http://doi.org/10.99999/zenodo.99999</a>.",
+            "confidence": "Medium",
+            "work_type": "dataset",
+            "discovered_at": "2024-07-15T16:02:13Z",
+            "descriptor": "references",
+            "secondary_works": [
+              { 
+                "type": "DOI",
+                "identifier": "10.99999/zenodo.88888",
+                "descriptor": "has_version"
+              }
+            ],
+            "type": "doi",
+            "score": "0.2e1",
+            "provenance": "Datacite via Zenodo",
+            "domain": "https://doi.org/",
+            "logic": [
+              "contributor names matched",
+              "ORCIDs match"
+            ],
+            "status": "pending",
+            "notes": [
+              "contributor names matched",
+              "ORCIDs match"
+            ]
+          }
+        ],
+        "funding": []
+      }
     ]
   }
 }
