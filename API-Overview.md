@@ -7,27 +7,25 @@
 - [Error Code](#error-codes)
 - [Pagination](#pagination)
 - [Available Endpoints](#available-endpoints)
+  - [Data Management Plans](#data-management-plans)
+    - Validate a DMP (JSON) - `POST /dmps/validate`
+    - Get DMPs - `GET /dmps`
+    - Get a DMP - `GET /dmps/{dmp_id}`
+    - Create a DMP - `POST /dmps`
+    - Update a DMP - `PUT /dmps/{dmp_id}`
+    - Tombstone a DMP - `DELETE /dmps/{dmp_id}`
+  - [DMP Narrative PDF Support](#narrative-support)
+    - Upload Narrative PDF - `POST /narratives`
   - [Funder Award/Grant Search](#funder-award-search)
     - Get awards from the Crossref API - `GET /awards/crossref/{funder_id}`
     - Get awards from the National Institutes of Health (US) API - `/awards/nih` 
     - Get awards from the National Science Foundation (US) / NASA API - `/awards/nsf`
   - [Citations](#citation-retrieval)
     - Pass a DOI to fetch it's BibTex citation - `POST /citations`
-  - [DMP Narrative PDF Support](#narrative-support)
-    - Upload Narrative PDF - `POST /narratives`
-  - [Data Management Plans](#data-management-plans)
-    - Validate a DMP (JSON) - `POST /dmps/validate`
-    - Get a DMP - `GET /dmps/{dmp_id}`
-    - Create a DMP - `POST /dmps`
-    - Update a DMP - `PUT /dmps/{dmp_id}`
-    - Tombstone a DMP - `DELETE /dmps/{dmp_id}`
-- [Forthcoming Endpoint](#forthcoming-endpoints)
-    - Search/Filter DMPs - `GET /dmps`
-    - Download Narrative PDF - `GET /narratives/{narrative_id}`
 - [Example of DMP JSON Metadata](#examples-of-dmp-json-metadata)
 - [Explanation of DMP JSON Contents](#explanation-of-dmp-json-contents)
 
-You can visit our [OpenAPI specification](https://dmphub.uc3dev.cdlib.net/api-docs#/) page to explore the API functionality.
+You can visit our [OpenAPI specification](https:// dmphub.uc3[env].cdlib.net/api-docs#/) page to explore the API functionality.
 
 # Authorization
 
@@ -35,8 +33,8 @@ The API supports the OAuth2 `client_credentials` grant flow. You need to call th
 ```
 curl -v -H 'Authorization: Basic BASE64(client_id:client_secret)' / 
         -H 'Content-Type: application/x-www-form-urlencoded' /
-        -d 'grant_type=client_credentials&scope=https://auth.dmphub.uc3dev.cdlib.net/dev.read https://auth.dmphub.uc3dev.cdlib.net/dev.write' /
-   https://auth.dmphub.uc3dev.cdlib.net/oauth2/token
+        -d 'grant_type=client_credentials&scope=https://auth. dmphub.uc3[env].cdlib.net/[env].read https://auth. dmphub.uc3[env].cdlib.net/[env].write' /
+   https://auth. dmphub.uc3[env].cdlib.net/oauth2/token
 ```
 Where `BASE64(client_id:client_secret)` is your client_id and client_secret separated by a colon and encoded as Base64. Here is an example of how to do that in ruby:
 ```
@@ -44,10 +42,10 @@ encoded = Base64.strict_encode64("#{client_id}:#{client_secret}")
 ```
 
 Available Scopes:
-- `https://auth.dmphub.uc3dev.cdlib.net/dev.read`
-- `https://auth.dmphub.uc3dev.cdlib.net/dev.write`
-- `https://auth.dmphub.uc3dev.cdlib.net/dev.delete`
-- `https://auth.dmphub.uc3dev.cdlib.net/dev.upload`
+- `https://auth. dmphub.uc3[env].cdlib.net/[env].read`
+- `https://auth. dmphub.uc3[env].cdlib.net/[env].write`
+- `https://auth. dmphub.uc3[env].cdlib.net/[env].delete`
+- `https://auth. dmphub.uc3[env].cdlib.net/[env].upload`
 
 Once you have a valid access_token, you will need to supply it in the Authorization header. For example: `Authorization: Bearer [token]`
 
@@ -86,6 +84,7 @@ The examples below would all be included in the 'items' array of the response. W
 
 The standard response includes information to help you traverse the possible results from the endpoint. 
 - `total_items` provides you with the number of potential records available from the endpoint.
+- `total_pages` provides you with the number of total pages
 - `page` the current page you are on
 - `per_page` the number of items included on the page
 - `first` a link to the first page (assuming there are more than 1 page)
@@ -99,16 +98,141 @@ For endpoints that allow it, you can specify the total number of items `per_page
 
 # Available endpoints
 
+## Data Management Plans
+
+The following endpoints supply CRUD operations for DMP ID records.
+
+### GET api.dmphub.uc3[env].cdlib.net/dmps
+
+Returns either all of the DMPs associated with your organization/institution or allows you to search, sort and filter those DMPs
+
+- Required Scope: `https://api.dmphub.uc3[env].cdlib.net/[env].read`
+- Query Param(s): 
+  - **owner** - The ORCID id (without the domain e.g. `?owner=0000-0000-0000-000X`) or an email address (with an encoded '@' character e.g. `?owner=test%40example.com`)
+  - **org** - The the ROR id for an organization e.g. `?org=8737548t`. 
+    - If your institution has only one ROR you can omit this parameter
+    - If your institution has multiple RORs (e.g. one primary and then one for a medical school) you can specify the specific ROR you want OR leave it blank and the system will return DMPs for all of your associated ROR ids
+  - **funder** - A funder's ROR id or Crossref Funder id (without the domain e.g. `?funder=12345abc` or `?funder=10.13039/100000002`). 
+    - Note that this is dependent on the way a DMP has encoded the funder's identifier. If the DMP uses the ROR id and you search for the Crossref Funder id, it will not return that DMP
+  - **search** - A simple search against DMP titles and abstracts (e.g. `?search=Test+Plan`)
+    - Note that this search is an exact match. For example if you search for `Example Test`, it will only return DMPs that contain that exact phrase
+  - **sort** - The sort type 
+    - Options are: `modified` or `title`
+    - Default: `modified` (e.g. `?sort=modified`)
+  - **sort_dir** - The sort direction 
+    - Options are: `asc` or `desc`
+    - Default: `desc` (e.g. `?sort_dir=desc`)
+- Successful Response Code: 200
+
+A successful response will include the full DMP ID metadata for the latest version of each of the DMPs. 
+
+See above for information on pagination and how to traverse the results.
+
+See [the DMP ID examples](#full-dmp-metadata) below for an example response.
+
+### GET api.dmphub.uc3[env].cdlib.net/dmps/{dmp_id}
+
+Returns the specified DMP ID metadata.
+
+- Required Scope: N/A - this endpoint is publicly accessible
+- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`)
+- Query Param(s): `version` is the version's date-time stamp (e.g. `2023-02-01T13:09:03+00:00`). 
+- Successful Response Code: 200
+
+A successful response will include the full DMP ID metadata. Note that if no `version` is specified the latest version will be returned.
+
+See [the DMP ID examples](#full-dmp-metadata) below for an example response.
+
+### POST api.dmphub.uc3[env].cdlib.net/dmps
+
+Registers a new DMP ID.
+
+- Required Scope: `https://api.dmphub.uc3[env].cdlib.net/[env].write`
+- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
+- Successful Response Code: 201
+
+A successful response will include the full DMP ID metadata. The `dmp_id` entry will contain the newly registered DMP ID.
+
+See [the DMP ID examples](#full-dmp-metadata) below for an example response.
+
+### POST api.dmphub.uc3[env].cdlib.net/dmps/validate
+
+Validates the DMP ID metadata.
+
+- Required Scope: N/A - this endpoint is publicly accessible
+- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
+- Successful Response Code: 200
+
+A successful response will include 'The JSON is valid' in the `items` array. An error will include detailed information about what was wrong with the JSON in the `errors` array
+
+### PUT api.dmphub.uc3[env].cdlib.net/dmps/{dmp_id}
+
+Update the specified DMP ID metadata
+
+- Required Scope: `https://api.dmphub.uc3[env].cdlib.net/[env].write`
+- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`) 
+- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
+- Successful Response Code: 200
+
+A successful response will include the full DMP ID metadata. The `dmphub_versions` array will contain the links to all prior versions.
+
+See [the DMP ID examples](#full-dmp-metadata) below for an example response.
+
+### DELETE api.dmphub.uc3[env].cdlib.net/dmps/{dmp_id}
+
+Tombstone the specified DMP ID
+
+- Required Scope: `https://api.dmphub.uc3[env].cdlib.net/[env].delete`
+- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`) 
+- Successful Response Code: 200
+
+A successful response will include the full DMP ID metadata. 
+
+See [the DMP ID examples](#full-dmp-metadata) below for an example response.
+
+[<- Top](#table-of-contents)
+
+## Narrative support
+
+DMP IDs consist of high level metadata about a the intended plans for a project's outputs. Most funders however require a narrative document that a human audience can read. The following endpoints allow for you to upload and retrieve a DMP ID's corresponding narrative document as a PDF.
+
+To retrieve a PDF narrative document for a specific DMP, you will first need to call the `GET dmps/{dmp_id}` endpoint to retrieve the DMP's metadata. 
+
+If the DMP is publicly visible, you will see an entry in it's `dmproadmap_related_identifiers` array that contains a `"descriptor": "is_metadata_for"` and a `"work_type": "output_management_plan"`. You can use that URL to retrieve the PDF document.
+
+### POST api.dmphub.uc3[env].cdlib.net/narratives
+
+- Required Scope: `https://api.dmphub.uc3[env].cdlib.net/[env].upload`
+- Headers(s): `Content-Type` should be `multipart/form-data`
+- Body: The binary PDF document
+- Successful Response Code: 201
+
+The response from this endpoint returns the retrieval URL for the narrative document as a related identifier that should be attached to the DMP ID record.
+
+Example of the `items` array for a successful response will include the new download URL for the PDF document:
+```
+{
+  "dmproadmap_related_identifiers": [
+    {
+      "descriptor": "is_metadata_for",
+      "work_type": "output_management_plan",
+      "type": "url",
+      "identifier": "https://api.dmphub.uc3[env].cdlib.net/narratives/83t838t83t.pdf"
+    }
+  ]
+}
+```
+
 ## Funder Awards Search
 
 The following endpoints are meant to support Funder award/grant searches. See the individual endpoint documentation for the available search terms and filters.
 
 All of these endpoints return the award/grant information in the same format. See below for an example.
 
-### GET api.dmphub.uc3dev.cdlib.net/awards/crossref/{funder_id}
+### GET api.dmphub.uc3[env].cdlib.net/awards/crossref/{funder_id}
 
-- Required Scope: `https://api.dmphub.uc3dev.cdlib.net/dev.read`
-- Path Param(s): `funder_id` should match the Crossref funder id returned by a result from `api.dmphub.uc3dev.cdlib.net/funders`
+- Required Scope: `https://api.dmphub.uc3[env].cdlib.net/[env].read`
+- Path Param(s): `funder_id` should match the Crossref funder id returned by a result from `api.dmphub.uc3[env].cdlib.net/funders`
 - Query Param(s): Either a project/award id OR a combination of title keywords, PI names and award year must be specified. 
   - `project` a project id or award id that is relevant to the funder (e.g. `project=1R0134BC1531`)
   - `keyword` param should contain keywords that can be used to help search the project title and description (e.g. `keyword=particle+physics`) 
@@ -118,11 +242,11 @@ All of these endpoints return the award/grant information in the same format. Se
 
 The ‘funder_id’ in the path should match the Crossref funder id value for the funder record For example: `10.12345/10000002`. 
 
-### GET api.dmphub.uc3dev.cdlib.net/awards/nih
+### GET api.dmphub.uc3[env].cdlib.net/awards/nih
 
 Same as `awards/crossref/{funder_id}` above. This endpoint requires the scope, accepts the same query parameters and returns results in the same format. It does not require a `funder_id` as part of the path.
 
-### GET api.dmphub.uc3dev.cdlib.net/awards/nsf
+### GET api.dmphub.uc3[env].cdlib.net/awards/nsf
 
 Same as `awards/crossref/{funder_id}` above. This endpoint requires the scope, accepts the same query parameters and returns results in the same format. It does not require a `funder_id` as part of the path.
 
@@ -205,9 +329,9 @@ The following endpoints are meant to support the retrieval of citations for DOIs
 
 All of these endpoints return the citation information in the same format. See below for an example.
 
-### POST api.dmphub.uc3dev.cdlib.net/citations
+### POST api.dmphub.uc3[env].cdlib.net/citations
 
-- Required Scope: `https://api.dmphub.uc3dev.cdlib.net/dev.read`
+- Required Scope: `https://api.dmphub.uc3[env].cdlib.net/[env].read`
 - Headers(s): `Content-Type` should be `application/json`
 - Body: A JSON object containing:
   - **dois**: An array of DOIs that you want to convert to citations (e.g. `["https://doi.org/11.2222/ABC123","99.8888/ZYX987"]`)
@@ -228,136 +352,6 @@ Example of the `items` array for a successful response will include the new DOI 
   }
 ]
 ```
-
-## Narrative support
-
-DMP IDs consist of high level metadata about a the intended plans for a project's outputs. Most funders however require a narrative document that a human audience can read. The following endpoints allow for you to upload and retrieve a DMP ID's corresponding narrative document as a PDF.
-
-### GET /dmps/narrative/{narrative_id+}
-
-Retrieves the DMP narrative document.
-
-- Required Scope: N/A - this endpoint is publicly accessible
-- Path Param(s): `narrative_id` the ID of the document (e.g. `abcdefg987654.pdf`)
-- Header(s): You should specify `Accept: application/pdf`
-- Successful Response Code: 200
-
-Note that this endpoint will return an HTTP 404 if the document does not exist. 
-
-You can tell if a DMP ID (or work in progress DMP) has a narrative document by the presence of the `dmproadmap_related_identifiers` array with an entry for `"descriptor": "is_metadata_for"` and `"work_type": "output_management_plan"`. That entry will contain the URL for this endpoint.
-
-### POST api.dmphub.uc3dev.cdlib.net/narratives
-
-- Required Scope: `https://api.dmphub.uc3dev.cdlib.net/dev.upload`
-- Headers(s): `Content-Type` should be `multipart/form-data`
-- Body: The binary PDF document
-- Successful Response Code: 201
-
-The response from this endpoint returns the retrieval URL for the narrative document as a related identifier that should be attached to the DMP ID record.
-
-Example of the `items` array for a successful response will include the new download URL for the PDF document:
-```
-{
-  "dmproadmap_related_identifiers": [
-    {
-      "descriptor": "is_metadata_for",
-      "work_type": "output_management_plan",
-      "type": "url",
-      "identifier": "https://api.dmphub.uc3dev.cdlib.net/narratives/83t838t83t.pdf"
-    }
-  ]
-}
-```
-
-## Data Management Plans
-
-The following endpoints supply CRUD operations for DMP ID records.
-
-### GET api.dmphub.uc3dev.cdlib.net/dmps/{dmp_id}
-
-Returns the specified DMP ID metadata.
-
-- Required Scope: N/A - this endpoint is publicly accessible
-- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`)
-- Query Param(s): `version` is the version's date-time stamp (e.g. `2023-02-01T13:09:03+00:00`). 
-- Successful Response Code: 200
-
-A successful response will include the full DMP ID metadata. Note that if no `version` is specified the latest version will be returned.
-
-See [the DMP ID examples](#full-dmp-metadata) below for an example response.
-
-### POST api.dmphub.uc3dev.cdlib.net/dmps
-
-Registers a new DMP ID.
-
-- Required Scope: `https://api.dmphub.uc3dev.cdlib.net/dev.write`
-- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
-- Successful Response Code: 201
-
-A successful response will include the full DMP ID metadata. The `dmp_id` entry will contain the newly registered DMP ID.
-
-See [the DMP ID examples](#full-dmp-metadata) below for an example response.
-
-### POST api.dmphub.uc3dev.cdlib.net/dmps/validate
-
-Validates the DMP ID metadata.
-
-- Required Scope: N/A - this endpoint is publicly accessible
-- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
-- Successful Response Code: 200
-
-A successful response will include 'The JSON is valid' in the `items` array. An error will include detailed information about what was wrong with the JSON in the `errors` array
-
-### PUT api.dmphub.uc3dev.cdlib.net/dmps/{dmp_id}
-
-Update the specified DMP ID metadata
-
-- Required Scope: `https://api.dmphub.uc3dev.cdlib.net/dev.write`
-- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`) 
-- Body: The should contain the DMP ID metadata see [the DMP ID examples](#full-dmp-metadata) below for an example.
-- Successful Response Code: 200
-
-A successful response will include the full DMP ID metadata. The `dmphub_versions` array will contain the links to all prior versions.
-
-See [the DMP ID examples](#full-dmp-metadata) below for an example response.
-
-### DELETE api.dmphub.uc3dev.cdlib.net/dmps/{dmp_id}
-
-Tombstone the specified DMP ID
-
-- Required Scope: `https://api.dmphub.uc3dev.cdlib.net/dev.delete`
-- Path Param(s): `dmp_id` is the DMP's DMP ID without it's protocol (e.g. `10.12345/ABC123` or `doi.org/10.12345/ABC123`) 
-- Successful Response Code: 200
-
-A successful response will include the full DMP ID metadata. 
-
-See [the DMP ID examples](#full-dmp-metadata) below for an example response.
-
-[<- Top](#table-of-contents)
-
-# Forthcoming endpoints
-
-## GET api.dmphub.uc3dev.cdlib.net/dmps
-
-Fetch a list of available DMPs. Sort/filter options TBD.
-
-- Required Scope: `https://api.dmphub.uc3dev.cdlib.net/dev.upload`
-- Successful Response Code: 200
-
-## GET api.dmphub.uc3dev.cdlib.net/narratives/{dmp_id}
-
-Downloads a DMP narrative document. Public DMPs include a direct download link in the `dmproadmap_related_identifiers` section (e.g. `"dmproadmap_related_identifiers":[{ "descriptor": "is_metadata_for", "work_type": "output_management_plan", "type": "url", "identifier": "https://dmphub.uc3dev.cdlib.net/narratives/{narrative_id}"}]`. This endpoint is geared towards accessing the PDF of a DMP that is NOT public. 
-
-- Required Scope: `https://api.dmphub.uc3dev.cdlib.net/dev.upload`
-- Path Param(s): `dmp_id` the DMP ID you are uploading the document for. Do not include the protocol (e.g. `doi.org/10.12345/ABC123`)
-- Successful Response Code: 200
-
-A successful response will contain a short lived URL that can be used to download the narrative document. Please note, that this endpoint requires authorization, and you will only be able to access the narrative documents that belong to your organization.
-```
-"https://dmphub.uc3dev.cdlib.net/narratives/12345abcdefg12345abcdeg"
-```
-
-[<- Top](#table-of-contents)
 
 # Examples of DMP JSON metadata
 
@@ -594,15 +588,15 @@ The following is an example of a complete DMP ID metadata record:
     "dmphub_versions": [
       { 
         "timestamp": "2022-01-28T17:52:14+00:00", 
-        "url": "https://api.dmphub.uc3dev.cdlib.net/dmps/10.12345/ABCDEFG?version=2022-01-28T17:52:14+00:00"
+        "url": "https://api.dmphub.uc3[env].cdlib.net/dmps/10.12345/ABCDEFG?version=2022-01-28T17:52:14+00:00"
       },
       { 
         "timestamp": "2022-11-13T08:33:10+00:00", 
-        "url": "https://api.dmphub.uc3dev.cdlib.net/dmps/10.12345/ABCDEFG?version=2022-11-13T08:33:10+00:00"
+        "url": "https://api.dmphub.uc3[env].cdlib.net/dmps/10.12345/ABCDEFG?version=2022-11-13T08:33:10+00:00"
       },
       { 
         "timestamp": "2021-11-08T19:06:04+00:00", 
-        "url": "https://api.dmphub.uc3dev.cdlib.net/dmps/10.12345/ABCDEFG?version=2021-11-08T19:06:04+00:00"
+        "url": "https://api.dmphub.uc3[env].cdlib.net/dmps/10.12345/ABCDEFG?version=2021-11-08T19:06:04+00:00"
       }
     ]
   }
@@ -732,6 +726,8 @@ In cases where we note that a parent object (e.g. `contributor`) is not required
 - **dmphub_versions**: _Array 1..n_ - The list of versions for the DMP. Sorted by timestamp descending. The top entry is always the latest version. There will always be an entry for the latest version even if there are no historical versions.
   - **timestamp**: _DateTime (UTC) **required**_ - The date and time the version was created. These timestamps are ALWAYS equal to the DMP `modified` timestamp.
   - **url**: _URL **required**_ - A link to fetch the version from the DMPHub API
+---
+- **dmphub_modifications**: _Array 1..n_ - A list of potential related works that may be related to the DMP. These works were found by our collection of Harvester apps that search systems like DataCite for related works that have been published. Within these entries, you can change the `status` from `pending` to either `rejected` or `approved`. If you approve one of the entries, the system will add it to the `dmproadmap_related_identifiers` array. This will enable other systems like DataCite Commons to see the connection between the DMP and the related work.
 ```
 
 [<- Top](#table-of-contents)
