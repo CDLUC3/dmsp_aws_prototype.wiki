@@ -21,7 +21,7 @@ We recommend building the above resources with CloudFormation so that you can ex
 
 These Ids should all be available as 'Outputs' of a CloudFormation template. You may need to update the `[env]/[context]/config.yaml` files to point to the correct external CloudFormation stacks.
 
-If the values are not available in the CloudFormation stack, then you should update the `initial_setup.rb` file so that you can pass these ids in and have them added to your SSM parameter store. If you do this, you will need to update the `[env]/[context]/config.yaml` files as well as the `src/sam/sam_build_deploy.rb` file to make sure your other CloudFormation files retrieve the proper identifiers.
+If the values are not available in the CloudFormation stack, then you should update the `initial_setup.rb` file so that you can pass these ids in and have them added to your SSM parameter store. If you do this, you will need to update the `[env]/[context]/config.yaml` files along with any Lambda layer/function build scripts defined in the [DMSP Prototype - API repository](https://github.com/CDLUC3/dmsp_api_prototype)
 
 ## Sceptre installation and setup
 
@@ -133,25 +133,9 @@ Note that if a stack already exists, Sceptre will skip that stack.
 If you need to create a stack individually just specify that template. For example: `sceptre create [env]/[regional|global]/[template].yaml`
 
 ### Updating
-If the system has already been built and you want to apply a change to one of the Sceptre managed resources you should run `sceptre update [env]/[config/template].yaml`.
-
-If you want to update one of the Lambda functions located in `src/sam/functions` then you will need to run the following script from the project root: `cd src/sam && ruby sam_build_deploy.rb dev true true` The first arg is the environment, the second boolean arg indicates whether or not to run SAM build and the third boolean arg is whether or not to run SAM deploy.
-
-If you need to update one of the Ruby gems located in `src/sam`gems` then you will need to:
-1. Update the `[gem_dir]/lib/uc3-dmp-[gem_name]/version.rb` file to increment the gem version 
-2. run the following from that gem's directory (note you will need to be logged into RubyGems): `rm *.gem && gem build uc3-dmp-[gem_name].gemspec && gem push uc3-dmp-[gem_name]-[version].gem` 
-3. Once the gem has been uploaded to RubyGems, you can then run `cd src/sam/layers && bundle update uc3-dmp-[gem_name]` to update the LambdaLayer.
-4. Then run `cd src/sam && ruby sam_build_deploy.rb [env] true true` to rebuild the LambdaLayer and Functions and deploy them
-
-If you want to update the Swagger documentation you will need to run: `cd ./src/swagger && ruby build_openapi_spec.rb dev 4.18.1` where the 1st arg is the environment and the 2nd is the version of Swagger you want to use. If it is not already installed, the script will install it for you.
+If the system has already been built and you want to apply a change to one of the Sceptre managed resources you should run `sceptre update [env]/[region_type]/[config].yaml`.
 
 ### Deleting
-If you want to delete the entire ecosystem, then run `sceptre delete [env]/s3.yaml`
+If you want to delete resources then run `sceptre delete [env]/[region_type]/[config].yaml`
 
-If you need to delete a stack individually just specify that template. For example: `sceptre delete [env]/alb.yaml`
-
-If you want to delete the API Gateway or Lambda resources you will need to run `cd src/sam && ruby sam_build_deploy.rb [env] false false` The 2 false args tell the script to perform a SAM delete.
-
-Note that certain resources will NOT get deleted if they contain content. For example any S3 buckets, ECR repositories and DynamoDB tables. We recommend retaining these in AWS or offload their content (or create a snapshot in the case of Dynamo) before deleting.
-
-EC2 Security Groups are also notoriously difficult to delete in an automated way. You will likely need to manually disconnect the Lambda, CodeBuild and RDS security groups from their associated resources before they can be deleted by CloudFormation
+Note EC2 Security Groups are difficult to delete in an automated way. You will likely need to manually disconnect the Lambdas, CodeBuilds and RDS security groups from their associated resources before they can be deleted by CloudFormation!
