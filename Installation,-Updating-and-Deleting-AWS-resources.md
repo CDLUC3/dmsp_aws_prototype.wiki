@@ -65,6 +65,11 @@ Usage: ruby initial_setup [options]
 > ruby initial_setup.rb -e dev -r us-west-2 -a my-email@example.com -x -m -n 'My Organization Name' -s 10.00000/Z9 -u username -p password 
 ```
 
+The following SSM Parameters are often defined at a global level or because they resource that they are associated with cannot be created via CloudFormation. If they are not defined, you will need to create them:
+  - `/uc3/CodeStarConnectionArn` <-- Used to provide access to GitHub repositories for CodePipeline
+  - `/uc3/MainAccountBackupVault` <-- Used to backup S3 buckets and RDS
+  - /uc3/prd/CfnServiceRoleArn` <-- The CloudFormation service role to assume when running some commands
+
 If you prefer to add the SSM Parameters individually you can copy paste the following commands:
 
 ### Route53 HostedZoneId
