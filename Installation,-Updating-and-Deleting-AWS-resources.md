@@ -61,8 +61,9 @@ Usage: ruby initial_setup [options]
     -s, --ezid-shoulder SHOULDER     Your EZID DOI shoulder (Example: 10.00000/Z9)
     -u, --ezid-username USER         Your EZID username (Example: player-one)
     -p, --ezid-password PWD          Your EZID password (Example: Pl@y3rOne)
+    -d, --db-password PWD            Your RDS database password (Example: passw0rd12E)
 
-> ruby initial_setup.rb -e dev -r us-west-2 -a my-email@example.com -x -m -n 'My Organization Name' -s 10.00000/Z9 -u username -p password 
+> ruby initial_setup.rb -e dev -r us-west-2 -a my-email@example.com -x -m -n 'My Organization Name' -s 10.00000/Z9 -u username -p password -d dbpassword
 ```
 
 The following SSM Parameters are often defined at a global level or because they resource that they are associated with cannot be created via CloudFormation. If they are not defined, you will need to create them:
