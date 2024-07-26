@@ -54,10 +54,8 @@ Usage: ruby initial_setup [options]
     -e, --environment ENV            The environment (Example: dev)
     -r, --region AWS_REGION          The AWS region (Default: us-west-2)
     -o, --override                   Replace existing values
+    -h, --hosted-zone ZONE           The HostedZoneId (e.g. BUG934GKJH88)
     -a, --admin-email EMAIL          The Administrator email address (Example: me@example.com)
-    -x, --pause-ezid                 Pause EZID submissions
-    -m, --ezid-debug-mode            Increase Lambda log output
-    -n, --ezid-orgname NAME          Your EZID hosting institution name (Example: 'University of Example')
     -s, --ezid-shoulder SHOULDER     Your EZID DOI shoulder (Example: 10.00000/Z9)
     -u, --ezid-username USER         Your EZID username (Example: player-one)
     -p, --ezid-password PWD          Your EZID password (Example: Pl@y3rOne)
