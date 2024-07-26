@@ -6,12 +6,6 @@ This repository contains all of the Infrastructure as Code (IaC) using Amazon We
 
 [Database Overview](database)
 
-[DMP Versioning](DMP-ID-Versioning)
-
-[Harvesting Related Works and Funding Information](Harvesting-Related-Works)
-
 [API Overview](api-overview)
-
-[Event Driven Lambdas](lambdas-triggered-by-eventbridge)
 
 [Troubleshooting](troubleshooting)
