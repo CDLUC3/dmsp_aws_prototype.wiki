@@ -7,5 +7,3 @@ This repository contains all of the Infrastructure as Code (IaC) using Amazon We
 [Database Overview](database)
 
 [API Overview](api-overview)
-
-[Troubleshooting](troubleshooting)
