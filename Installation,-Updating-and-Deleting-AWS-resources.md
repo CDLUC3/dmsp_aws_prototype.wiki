@@ -54,11 +54,20 @@ Usage: ruby initial_setup [options]
     -e, --environment ENV            The environment (Example: dev)
     -r, --region AWS_REGION          The AWS region (Default: us-west-2)
     -o, --override                   Replace existing values
+
     -h, --hosted-zone ZONE           The HostedZoneId (e.g. BUG934GKJH88)
-    -a, --admin-email EMAIL          The Administrator email address (Example: me@example.com)
+    -d, --domain-name DOMAIN         The Domain Name of the application (e.g. my.site.edu)
+
+    -w, --admin-email EMAIL          The Administrator email address (e.g. helpdesk@example.com)
+
+    -a, --ezid-api-url URL           The EZID API URL (e.g. https://ezid-stg.cdlib.org/)
+    -b, --ezid-base-url URL          The EZID DOI URL (e.g. https://doi.org/)
+    -I, --ezid-hosting-institution   How EZID displays your name on DOIs (e.g. University of Example)
     -s, --ezid-shoulder SHOULDER     Your EZID DOI shoulder (Example: 10.00000/Z9)
     -u, --ezid-username USER         Your EZID username (Example: player-one)
     -p, --ezid-password PWD          Your EZID password (Example: Pl@y3rOne)
+    -z, --ezid-paused true|false     Whether or not the integration with EZID is paused
+
     -d, --db-password PWD            Your RDS database password (Example: passw0rd12E)
 
 > ruby initial_setup.rb -e dev -r us-west-2 -a my-email@example.com -x -m -n 'My Organization Name' -s 10.00000/Z9 -u username -p password -d dbpassword
