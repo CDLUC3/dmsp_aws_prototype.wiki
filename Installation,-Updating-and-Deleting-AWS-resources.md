@@ -108,7 +108,7 @@ Note: The 'EzidDebugMode' boolean instructs the EzidPublisher Lambda to skip the
 ### DMPTool System Variables
 The following SSM parameters should be defined to support the DMPTool nextJS frontend and Apollo Server backend. These variables persist beyond the lifetime of any given container instance.
 
-- JWT_SECRET: `aws ssm put-parameter --name /uc3/dmp/tool/[env]/JwtTool --value "true" --type "String"
+- JWT_SECRET: `aws ssm put-parameter --name /uc3/dmp/tool/[env]/JWTSecret --value "true" --type "String"
 
 ### External Systems
 If you have any external systems that will be communicating with the DMPHub API, you will need to add any OAuth client credentials required by that external system. This will be used when attempting to download DMP PDF documents and/or send updated metadata back to the external system. 
