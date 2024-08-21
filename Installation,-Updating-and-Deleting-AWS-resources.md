@@ -68,9 +68,11 @@ Usage: ruby initial_setup [options]
     -p, --ezid-password PWD          Your EZID password (Example: Pl@y3rOne)
     -z, --ezid-paused true|false     Whether or not the integration with EZID is paused
 
+    -j, --jwt-secret JWT_SECRET      The JSON Web Token used by the DMPTool frontend and backend
+
     -m, --db-password PWD            Your RDS database password (Example: passw0rd12E)
 
-> ruby initial_setup.rb -e dev -r us-west-2 -a my-email@example.com -x -m -n 'My Organization Name' -s 10.00000/Z9 -u username -p password -m dbpassword  -d example.com -w helpdesk@example.com
+> ruby initial_setup.rb -e dev -r us-west-2 -a my-email@example.com -x -m -n 'My Organization Name' -s 10.00000/Z9 -u username -p password -m dbpassword  -d example.com -w helpdesk@example.com -j 1234567890abcdefghijklmnop
 ```
 
 The following SSM Parameters are often defined at a global level or because they resource that they are associated with cannot be created via CloudFormation. If they are not defined, you will need to create them:
@@ -102,6 +104,11 @@ The following SSM parameters should be defined for integration with EZID for reg
 - EZID username: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/EzidUsername --value "[username]" --type "SecureString"`
 
 Note: The 'EzidDebugMode' boolean instructs the EzidPublisher Lambda to skip the process of contacting EZID. This can be used when testing DMP record creation. The 'EzidPaused' boolean instructs the EzidPublisher Lambda to stash the work into the EventBus' Archive so that it can be processed at a later date. This is typically used when EZID is going to be offline for a maintenance period.
+
+### DMPTool System Variables
+The following SSM parameters should be defined to support the DMPTool nextJS frontend and Apollo Server backend. These variables persist beyond the lifetime of any given container instance.
+
+- JWT_SECRET: `aws ssm put-parameter --name /uc3/dmp/tool/[env]/JwtTool --value "true" --type "String"
 
 ### External Systems
 If you have any external systems that will be communicating with the DMPHub API, you will need to add any OAuth client credentials required by that external system. This will be used when attempting to download DMP PDF documents and/or send updated metadata back to the external system. 
