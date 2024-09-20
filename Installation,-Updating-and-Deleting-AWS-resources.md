@@ -68,7 +68,9 @@ Usage: ruby initial_setup [options]
     -p, --ezid-password PWD          Your EZID password (Example: Pl@y3rOne)
     -z, --ezid-paused true|false     Whether or not the integration with EZID is paused
 
-    -j, --jwt-secret JWT_SECRET      The JSON Web Token used by the DMPTool frontend and backend
+    -c, --cache-secret TOKEN_HASH_SECRET    The secret used by the DMPTool backend for hashing tokens before they're stored in the cache
+    -j, --jwt-secret JWT_SECRET      The JSON Web Token secret used by the DMPTool frontend and backend for access tokens
+    -x, --jwt-refresh-secret JWT_REFRESH_SECRET  The JSON Web Token secret used by the DMPTool frontend and backend for refresh tokens
 
     -m, --db-password PWD            Your RDS database password (Example: passw0rd12E)
 
@@ -108,7 +110,9 @@ Note: The 'EzidDebugMode' boolean instructs the EzidPublisher Lambda to skip the
 ### DMPTool System Variables
 The following SSM parameters should be defined to support the DMPTool nextJS frontend and Apollo Server backend. These variables persist beyond the lifetime of any given container instance.
 
+- TOKEN_HASH_SECRET: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/CacheHashSecret --value "[value]" --type "SecureString"`
 - JWT_SECRET: `aws ssm put-parameter --name /uc3/dmp/tool/[env]/JWTSecret --value "[value]" --type "SecureString"`
+- JWT_REFRESH_SECRET: `aws ssm put-parameter --name /uc3/dmp/hub/[env]/JWTRefreshSecret --value "[value]" --type "SecureString"`
 
 ### External Systems
 If you have any external systems that will be communicating with the DMPHub API, you will need to add any OAuth client credentials required by that external system. This will be used when attempting to download DMP PDF documents and/or send updated metadata back to the external system. 
